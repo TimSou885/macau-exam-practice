@@ -19,7 +19,9 @@ function graphTypesInScript(html: string, dataSeo: string): Set<string> {
   const match = html.match(re)
   if (!match) return new Set()
   const graph = JSON.parse(match[1]) as { '@graph'?: Array<{ '@type'?: string }> }
-  return new Set(graph['@graph']?.map((n) => n['@type']))
+  return new Set(
+    (graph['@graph'] ?? []).flatMap((n) => (typeof n['@type'] === 'string' ? [n['@type']] : [])),
+  )
 }
 
 describe('rewriteShell HTMLRewriter', () => {
@@ -56,5 +58,21 @@ describe('rewriteShell HTMLRewriter', () => {
     expect(html).not.toContain('data-seo="homepage-faq"')
     expect(graphTypesInScript(html, 'site')).toEqual(new Set(['WebSite', 'WebApplication']))
     expect(html).toContain('澳門統考練習 | 430 / 260 綜合能力評估線上題庫')
+  })
+
+  it.each([
+    ['/practice/260', 'public'],
+    ['/challenge', 'public'],
+    ['/result', 'private'],
+    ['/wrong', 'private'],
+    ['/review', 'private'],
+    ['/challenge/430', 'private'],
+    ['/does-not-exist', null],
+  ] as const)('non-home %s: homepage FAQPage JSON-LD is not present', async (path, kind) => {
+    const html = await rewrittenHtml(path, kind)
+    expect(html).not.toContain('data-seo="homepage-faq"')
+    expect(html).not.toContain('FAQPage')
+    expect(html).not.toContain('https://macau430.com/#faq')
+    expect(graphTypesInScript(html, 'site')).toEqual(new Set(['WebSite', 'WebApplication']))
   })
 })

@@ -26,3 +26,4 @@ dist-ssr
 *.sw?
 
 worker/fixtures/spa-shell.generated.ts
+worker/fixtures/about-html.generated.ts
