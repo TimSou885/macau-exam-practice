@@ -44,4 +44,30 @@ for (const prefix of mustNoindexPathPrefixes) {
   }
 }
 
+const aboutHtml = readFileSync(new URL('../public/about.html', import.meta.url), 'utf8')
+const aboutHead = aboutHtml.match(/<head>([\s\S]*?)<\/head>/i)?.[1] ?? ''
+if (!aboutHead.includes('<meta property="og:url" content="https://macau430.com/about"')) {
+  console.error('/about is missing og:url matching its canonical')
+  process.exit(1)
+}
+if (!aboutHead.includes('"@type": "AboutPage"') || !aboutHead.includes('"@type": "FAQPage"')) {
+  console.error('/about is missing AboutPage or FAQPage JSON-LD in <head>')
+  process.exit(1)
+}
+if (aboutHead.includes('data-seo="homepage-faq"') || aboutHead.includes('https://macau430.com/#faq')) {
+  console.error('/about leaked homepage FAQPage JSON-LD')
+  process.exit(1)
+}
+
+const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')
+const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8')
+if (!robots.includes('Sitemap: https://macau430.com/sitemap.xml') || !robots.includes('Disallow: /api/')) {
+  console.error('robots.txt regression')
+  process.exit(1)
+}
+if (!llms.includes('https://macau430.com/about') || !llms.includes('https://macau430.com/sitemap.xml')) {
+  console.error('llms.txt regression')
+  process.exit(1)
+}
+
 console.log(`OK: sitemap lists ${actualSitemap.length} indexable URLs aligned with worker SEO`)
