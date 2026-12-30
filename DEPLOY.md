@@ -118,6 +118,10 @@ npm run dev               # Vite（5173），/api 會 proxy 到 8787
 | `GET /api/questions?examType=430&category=law` | 練習用題目（不含正確答案） |
 | `GET /api/questions/by-ids?ids=a,b` | 依 id 載入（不含正確答案；`reveal=1` 已忽略） |
 | `POST /api/questions/verify` | `{ questionId, selectedKey }` → 正確與解析 |
+| `POST /api/intent/event` | 考前衝刺包意向測試的匿名合計：`{ event, value? }`。只接受 `impression` / `interested` / `dismiss` / `exam_pick` / `wanted_pick`，不收集姓名、電話或電郵 |
+| `GET /api/intent/stats` | 回傳上述合計數字（無個人資料） |
+
+意向合計表由 `migrations/0002_intent_counters.sql` 建立。部署含此功能的版本前，先執行 `npm run db:migrate:remote`。
 
 ---
 

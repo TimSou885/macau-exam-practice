@@ -4,6 +4,7 @@ import { useQuestionsByIdsWithAnswers } from '../hooks/useQuestions'
 import QuestionCard from '../components/QuestionCard'
 import LoadingBlock from '../components/LoadingBlock'
 import LoadError from '../components/LoadError'
+import SprintPackIntentCard from '../components/SprintPackIntentCard'
 
 export default function WrongQuestions() {
   const { wrongIds, removeWrong, clearWrong } = useWrongAnswers()
@@ -28,6 +29,7 @@ export default function WrongQuestions() {
             去練習 →
           </Link>
         </div>
+        <SprintPackIntentCard />
       </div>
     )
   }
@@ -76,6 +78,8 @@ export default function WrongQuestions() {
       <p className="text-stone-600 dark:text-stone-400">
         共 {wrongList.length} 題。可「答題複習」逐題作答，或瀏覽題目後從錯題本移除已掌握的題目。
       </p>
+
+      <SprintPackIntentCard />
 
       <ul className="space-y-8">
         {wrongList.map((q) => (

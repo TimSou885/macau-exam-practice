@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import SprintPackIntentCard from '../components/SprintPackIntentCard'
 
 export default function ChallengeResult() {
   const location = useLocation()
@@ -65,6 +66,8 @@ export default function ChallengeResult() {
           返回首頁
         </Link>
       </div>
+
+      <SprintPackIntentCard />
     </div>
   )
 }
