@@ -37,6 +37,7 @@ export const STORAGE_KEYS = {
   stats: 'macau-exam-stats',
   settings: 'macau-exam-settings',
   reviewSchedule: 'macau-exam-review-schedule',
+  sprintPackIntent: 'macau-exam-sprint-pack-intent',
 }
 
 /** 艾賓浩斯遺忘曲線複習間隔（天）：第 1、3、7、15、30 天 */

@@ -1,3 +1,4 @@
+import { handleIntentApi } from './intent'
 import { SITE_ORIGIN, classifyRoute, normalizePath, rewriteShell, type RouteKind } from './seo'
 
 export interface Env {
@@ -124,6 +125,17 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
 
   if (path === '/api/health') {
     return jsonResponse({ ok: true })
+  }
+
+  if (path === '/api/intent/event' || path === '/api/intent/stats') {
+    const intentResponse = await handleIntentApi(request, env)
+    const headers = new Headers(intentResponse.headers)
+    applySecurityHeaders(headers)
+    return new Response(intentResponse.body, {
+      status: intentResponse.status,
+      statusText: intentResponse.statusText,
+      headers,
+    })
   }
 
   if (path === '/api/questions/count' && request.method === 'GET') {

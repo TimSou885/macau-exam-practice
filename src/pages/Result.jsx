@@ -1,5 +1,6 @@
 import { useLocation, Link } from 'react-router-dom'
 import { EXAM_TYPES } from '../data'
+import SprintPackIntentCard from '../components/SprintPackIntentCard'
 
 export default function Result() {
   const location = useLocation()
@@ -66,6 +67,8 @@ export default function Result() {
           錯題本
         </Link>
       </div>
+
+      {total > 0 && <SprintPackIntentCard />}
     </div>
   )
 }
