@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { PUBLIC_ROUTES, NOT_FOUND_TITLE, classifyRoute } from '../../worker/seo'
 import { dueIds } from '../lib/progress'
 import { updateSettings, useStore } from '../lib/store'
 import Icon from './Icon'
@@ -11,6 +12,25 @@ const NAV = [
   { to: '/review', label: '複習', icon: 'review', match: (p) => /^\/(review|wrong)/.test(p), badge: true },
   { to: '/progress', label: '進度', icon: 'progress', match: (p) => p === '/progress' },
 ]
+
+const TITLES = [
+  [/^\/quiz\//, '作答中'],
+  [/^\/result/, '練習結果'],
+  [/^\/wrong\/quiz/, '重練題目'],
+  [/^\/wrong/, '錯題本'],
+  [/^\/review\/session/, '間隔複習中'],
+  [/^\/review/, '間隔複習'],
+  [/^\/challenge\/result/, '挑戰結果'],
+  [/^\/challenge\//, '挑戰進行中'],
+  [/^\/progress/, '學習進度'],
+]
+
+function titleFor(path) {
+  const kind = classifyRoute(path)
+  if (kind === 'public') return PUBLIC_ROUTES[path].title
+  if (kind === null) return NOT_FOUND_TITLE
+  return `${TITLES.find(([re]) => re.test(path))[1]} | 澳門統考練習`
+}
 
 const isImmersive = (p) => /^\/(quiz\/|challenge\/(430|260)$|wrong\/quiz|review\/session)/.test(p)
 
@@ -26,9 +46,17 @@ function useTheme() {
 }
 
 function ThemeButton() {
-  const toggle = () => updateSettings({ theme: document.documentElement.classList.contains('dark') ? 'light' : 'dark' })
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+  useEffect(() => {
+    const root = document.documentElement
+    const sync = () => setDark(root.classList.contains('dark'))
+    sync()
+    const mo = new MutationObserver(sync)
+    mo.observe(root, { attributes: true, attributeFilter: ['class'] })
+    return () => mo.disconnect()
+  }, [])
   return (
-    <button type="button" onClick={toggle} aria-label="切換深淺色" className="muted flex h-11 w-11 items-center justify-center rounded-full hover:bg-stone-100 dark:hover:bg-stone-800">
+    <button type="button" onClick={() => updateSettings({ theme: dark ? 'light' : 'dark' })} aria-label="深色模式" aria-pressed={dark} className="muted flex h-11 w-11 items-center justify-center rounded-full hover:bg-stone-100 dark:hover:bg-stone-800">
       <Icon name="moon" className="h-5 w-5 dark:hidden" />
       <Icon name="sun" className="hidden h-5 w-5 dark:block" />
     </button>
@@ -50,16 +78,23 @@ export default function Layout() {
   const due = useStore((s) => dueIds(s.reviewSchedule, Date.now()).length)
   const immersive = isImmersive(pathname)
   useTheme()
+  const mainRef = useRef(null)
+  const prevPath = useRef(pathname)
   useEffect(() => {
     window.scrollTo(0, 0)
+    document.title = titleFor(pathname)
+    if (prevPath.current === pathname) return
+    const inReview = (p) => p === '/review' || p === '/wrong'
+    if (!(inReview(prevPath.current) && inReview(pathname))) mainRef.current.focus({ preventScroll: true })
+    prevPath.current = pathname
   }, [pathname])
 
   return (
     <div className={`flex min-h-screen flex-col ${immersive ? '' : 'pb-[calc(var(--bottom-tab-height)+env(safe-area-inset-bottom))] md:pb-0'}`}>
-      <a href="#main" className="btn-primary sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50">
+      <a href="#main" className="btn-primary sr-only focus:not-sr-only focus:fixed focus:px-5 focus:py-2.5 focus:left-2 focus:top-2 focus:z-50">
         跳到主要內容
       </a>
-      <header className={`sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur dark:border-stone-800 dark:bg-stone-950/90 ${immersive ? 'hidden md:block' : ''}`}>
+      <header data-app-header className={`sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur dark:border-stone-800 dark:bg-stone-950/90 ${immersive ? (pathname.startsWith('/challenge/') ? 'hidden' : 'hidden md:block') : ''}`}>
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6 md:h-16">
           <Link to="/" className="flex items-center gap-2 rounded-lg font-bold text-primary-800 dark:text-primary-300">
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-7 w-7" />
@@ -74,8 +109,8 @@ export default function Layout() {
                     key={n.to}
                     to={n.to}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                      active ? 'bg-primary-50 text-primary-800 dark:bg-primary-900/50 dark:text-primary-200' : 'muted hover:bg-stone-100 dark:hover:bg-stone-800'
+                    className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors ${
+                      active ? 'bg-primary-100 font-bold text-primary-800 dark:bg-primary-900 dark:text-primary-100' : 'muted font-medium hover:bg-stone-100 dark:hover:bg-stone-800'
                     }`}
                   >
                     {n.label}
@@ -89,7 +124,7 @@ export default function Layout() {
         </div>
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 sm:px-6 sm:py-8">
+      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 sm:px-6 sm:py-8">
         <Outlet />
       </main>
 
@@ -126,10 +161,11 @@ export default function Layout() {
                     key={n.to}
                     to={n.to}
                     aria-current={active ? 'page' : undefined}
-                    className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium ${
-                      active ? 'text-primary-700 dark:text-primary-300' : 'text-stone-600 dark:text-stone-400'
+                    className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[min(0.75rem,14px)] ${
+                      active ? 'font-bold text-primary-700 dark:text-primary-300' : 'font-medium text-stone-600 dark:text-stone-400'
                     }`}
                   >
+                    {active && <span className="absolute inset-x-5 top-0 h-1 rounded-b bg-current" aria-hidden="true" />}
                     <Icon name={n.icon} className="h-6 w-6" />
                     {n.label}
                     {n.badge && due > 0 && (

@@ -48,9 +48,15 @@ function readTable(lines, start, kind, blocks) {
   return i - 1
 }
 
-/** One-line summary for lists: the closing question without passage or table. */
+const clip = (s, n) => (s.length > n ? `${s.slice(0, n)}…` : s)
+
+/** Short summary for lists. Shared stems get their passage or caption in front. */
 export function questionSummary(text) {
-  const texts = parseQuestion(text).filter((b) => b.type === 'text')
-  const last = texts[texts.length - 1]?.text ?? text
-  return last.split('\n').pop()
+  const blocks = parseQuestion(text)
+  const last = blocks[blocks.length - 1]
+  const stem = last.type === 'text' ? last.text.replace(/\n/g, ' ') : text
+  const first = blocks[0]
+  if (blocks.length === 1) return stem
+  const context = first.type === 'data' ? (first.caption ?? '') : first.text.replace(/\n/g, ' ')
+  return context ? `${clip(context, 22)}｜${stem}` : stem
 }

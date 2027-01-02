@@ -11,7 +11,7 @@ import { useLoad } from '../hooks/useLoad'
 import { formatDuration } from '../lib/format'
 import { pickIds } from '../lib/pick'
 import { dueIds } from '../lib/progress'
-import { MODES, clampCount, createSession, isOver, sessionLabel, tally } from '../lib/session'
+import { MODES, clampCount, createSession, nextIndex, sessionLabel, tally } from '../lib/session'
 import { completeSession, discardSession, forgetQuestions, getState, recordAnswer, startSession, updateSession, useStore } from '../lib/store'
 import { shuffle } from '../utils/shuffle'
 import NotFound from './NotFound'
@@ -108,6 +108,9 @@ function ReplacePrompt({ session, config }) {
         <button type="button" className="btn-secondary" onClick={() => completeSession()}>
           結束上一輪，開始新的{MODES[config.mode].title}
         </button>
+        <button type="button" className="btn-ghost" onClick={() => navigate(MODES[config.mode].exit(config), { replace: true })}>
+          返回
+        </button>
       </div>
     </div>
   )
@@ -119,11 +122,11 @@ function Starter({ config, path }) {
     if (data?.length) startSession(createSession({ ...config, path, questions: data, now: Date.now() }))
   }, [data, config, path])
   const exit = MODES[config.mode].exit(config)
-  if (error) return <LoadError message={error.message} onRetry={retry} backTo={exit} />
+  if (error) return <LoadError as="h1" message={error.message} onRetry={retry} backTo={exit} />
   if (loading || data.length) return <LoadingBlock />
   const [title, body] = EMPTY_COPY[config.mode]
   return (
-    <Empty title={title} to={exit} cta="返回">
+    <Empty as="h1" title={title} to={exit} cta="返回">
       {body}
     </Empty>
   )
@@ -158,6 +161,7 @@ function useElapsed(initial) {
 
 function Runner({ session, onLeave }) {
   const instant = useStore((s) => s.settings.instant)
+  const shortcuts = useStore((s) => s.settings.shortcuts)
   const elapsed = useElapsed(session.elapsedMs)
   const [selected, setSelected] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -165,24 +169,37 @@ function Runner({ session, onLeave }) {
   const [dialog, setDialog] = useState(null)
   const busyRef = useRef(false)
   const revealRef = useRef(false)
+  const movedRef = useRef(false)
+  const barRef = useRef(null)
 
   const mode = MODES[session.mode]
   const { questions, index, answers } = session
   const current = questions[index]
   const answer = answers[current.id]
   const t = tally(session)
-  const over = isOver(session)
+  const target = nextIndex(session)
+  const over = target === null
+  const left = questions.length - t.answered
   const failed = mode.lives && t.wrong >= mode.lives
 
   useEffect(() => {
     if (!answer || !revealRef.current) return
     revealRef.current = false
     const box = document.querySelector('article [aria-live]').getBoundingClientRect()
-    const hidden = box.bottom - (window.innerHeight - 96)
-    if (hidden > 0) window.scrollBy({ top: Math.min(hidden, box.top - 80), behavior: 'smooth' })
+    const hidden = box.bottom - (barRef.current.getBoundingClientRect().top - 16)
+    const top = document.querySelector('[data-app-header]').getBoundingClientRect().bottom + 16
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    if (hidden > 0) window.scrollBy({ top: Math.min(hidden, box.top - top), behavior })
   }, [answer])
 
+  useEffect(() => {
+    if (!movedRef.current) return
+    movedRef.current = false
+    document.querySelector('[data-stem]')?.focus({ preventScroll: true })
+  }, [index])
+
   const go = (i) => {
+    movedRef.current = true
     setSelected(null)
     setError(null)
     updateSession({ index: i, elapsedMs: elapsed() })
@@ -216,18 +233,22 @@ function Runner({ session, onLeave }) {
     setSelected(key)
     if (instant) submit(key)
   }
-  const next = () => (over ? finish() : go(index + 1))
+  const next = () => (over ? finish() : go(target))
 
   const onKey = useRef()
   onKey.current = (e) => {
-    if (dialog || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+    if (!shortcuts || dialog || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.repeat) return
+    if (e.target.closest?.('[data-scroll]')) return
     const k = e.key.toLowerCase()
     const n = '1234'.includes(k) ? Number(k) - 1 : 'abcd'.indexOf(k)
+    const focused = e.target.closest?.('button[data-key]')?.dataset.key
     if (k.length === 1 && n >= 0 && !answer && !busy) {
       select(current.options[n].key)
-    } else if (k === 'enter' && !e.target.closest?.('button:not([role=radio]), a')) {
+      if (focused) document.querySelector(`button[data-key="${current.options[n].key}"]`).focus()
+    } else if (k === 'enter' && (focused || !e.target.closest?.('button, a'))) {
       e.preventDefault()
       if (answer) next()
+      else if (focused && focused !== selected) select(focused)
       else submit(selected)
     } else if (k === 'arrowright' && answer) next()
     else if (k === 'arrowleft' && index > 0 && !mode.lives) go(index - 1)
@@ -241,16 +262,16 @@ function Runner({ session, onLeave }) {
   return (
     <div className="mx-auto max-w-2xl pb-24">
       <div className="mb-4">
-        <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <button type="button" className="btn-ghost -ml-3" onClick={() => setDialog('exit')}>
             <Icon name="x" />
             離開
           </button>
           <div className="muted flex items-center gap-3 text-sm tabular-nums">
             {mode.lives ? (
-              <span className="flex items-center gap-1" aria-label={`已錯 ${t.wrong} / ${mode.lives} 題`}>
+              <span className="flex items-center gap-1">
                 {Array.from({ length: mode.lives }, (_, i) => (
-                  <span key={i} className={`h-2.5 w-2.5 rounded-full ${i < t.wrong ? 'bg-red-600' : 'bg-stone-300 dark:bg-stone-700'}`} />
+                  <span key={i} aria-hidden="true" className={`h-2.5 w-2.5 rounded-full max-[359px]:hidden ${i < t.wrong ? 'bg-red-600' : 'bg-stone-300 dark:bg-stone-700'}`} />
                 ))}
                 <span className="ml-1">
                   錯 {t.wrong}/{mode.lives}
@@ -259,63 +280,88 @@ function Runner({ session, onLeave }) {
             ) : (
               <span className="flex items-center gap-1">
                 <Icon name="clock" className="h-4 w-4" />
+                <span className="sr-only">用時</span>
                 {formatDuration(elapsed())}
               </span>
             )}
-            <button
-              type="button"
-              disabled={Boolean(mode.lives)}
-              onClick={() => setDialog('grid')}
-              aria-label={`第 ${index + 1} 題，共 ${questions.length} 題${mode.lives ? '' : '，開啟題號'}`}
-              className="flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 font-semibold text-stone-900 enabled:hover:bg-stone-200/60 dark:text-stone-100 dark:enabled:hover:bg-stone-800"
-            >
-              {!mode.lives && <Icon name="grid" className="h-4 w-4" />}
-              {index + 1} / {questions.length}
-            </button>
+            {mode.lives ? (
+              <span className="whitespace-nowrap px-2 font-semibold text-stone-900 dark:text-stone-100">
+                {index + 1} / {questions.length}
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setDialog('grid')}
+                className="flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-lg px-2 font-semibold text-stone-900 hover:bg-stone-200/60 dark:text-stone-100 dark:hover:bg-stone-800"
+              >
+                <Icon name="grid" className="h-4 w-4" />
+                {index + 1} / {questions.length}
+                <span className="sr-only">，開啟題號</span>
+              </button>
+            )}
           </div>
         </div>
         <Bar value={(t.answered / questions.length) * 100} label="作答進度" />
       </div>
 
       <h1 className="sr-only">{sessionLabel(session)}</h1>
+      <p className="sr-only" aria-live="polite">
+        第 {index + 1} 題，共 {questions.length} 題
+      </p>
       <QuestionCard question={current} selectedKey={answer?.selectedKey ?? selected} answer={answer} onSelect={select} disabled={busy} />
 
-      {failed && (
-        <p className="mt-4 rounded-xl bg-amber-100 p-3 text-center font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200" role="status">
-          已錯滿 {mode.lives} 題，挑戰結束。
-        </p>
-      )}
-      {error && (
-        <div className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200" role="alert">
-          {error.message}
-          {error.status === 404 && (
-            <button type="button" className="ml-2 underline" onClick={next}>
-              跳過此題
-            </button>
-          )}
-        </div>
-      )}
-      <p className="muted mt-4 hidden text-center text-xs md:block">鍵盤：1–4 或 A–D 選擇，Enter 確認或下一題</p>
+      {shortcuts && <p className="muted mt-4 hidden text-center text-xs md:block">鍵盤：1–4 或 A–D 選擇，Enter 確認或下一題</p>}
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-stone-800 dark:bg-stone-950/95">
-        <div className="mx-auto flex max-w-2xl gap-2 px-4 py-3">
+      <div ref={barRef} data-quiz-bar className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-stone-800 dark:bg-stone-950/95">
+        <div role="status">
+          {failed && <p className="bg-amber-100 p-2 text-center text-sm font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">已錯滿 {mode.lives} 題，挑戰結束。</p>}
+        </div>
+        {error && (
+          <div className="bg-red-50 p-2 text-center text-sm text-red-800 dark:bg-red-950 dark:text-red-200" role="alert">
+            {error.message}
+            {error.status === 404 && (
+              <button type="button" className="ml-2 underline" onClick={() => (index < questions.length - 1 ? go(index + 1) : finish())}>
+                跳過此題
+              </button>
+            )}
+          </div>
+        )}
+        <div className="mx-auto flex max-w-2xl flex-wrap gap-2 px-4 py-3">
           {!mode.lives && (
             <button type="button" className="btn-secondary px-3" disabled={index === 0 || busy} onClick={() => go(index - 1)} aria-label="上一題">
               <Icon name="left" />
             </button>
           )}
           {answer ? (
-            <button type="button" className="btn-primary flex-1" onClick={next}>
-              {over ? '查看結果' : '下一題'}
-            </button>
+            <>
+              {!over && target < index && (
+                <button type="button" className="btn-ghost" onClick={finish}>
+                  看結果
+                </button>
+              )}
+              <button type="button" className="btn-primary flex-1" onClick={next}>
+                {over ? '查看結果' : target < index ? `前往未答題（${left}）` : '下一題'}
+              </button>
+            </>
           ) : (
             <>
-              {!mode.lives && !over && (
+              {!mode.lives && index < questions.length - 1 && (
                 <button type="button" className="btn-ghost" disabled={busy} onClick={() => go(index + 1)}>
                   跳過
                 </button>
               )}
-              <button type="button" className="btn-primary flex-1" disabled={!selected || busy} onClick={() => submit(selected)}>
+              {!mode.lives && index === questions.length - 1 && t.answered > 0 && (
+                <button type="button" className="btn-ghost" disabled={busy} onClick={finish}>
+                  看結果
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn-primary flex-1 aria-disabled:opacity-50"
+                disabled={!selected}
+                aria-disabled={busy}
+                onClick={() => submit(selected)}
+              >
                 {busy ? '核對中…' : selected ? '確認答案' : '請選擇答案'}
               </button>
             </>
@@ -324,31 +370,36 @@ function Runner({ session, onLeave }) {
       </div>
 
       <Dialog open={dialog === 'grid'} title="題號" onClose={() => setDialog(null)}>
-        <p className="muted text-sm">
-          答對 {t.correct}，答錯 {t.wrong}，未答 {questions.length - t.answered}
+        <p className="muted flex flex-wrap gap-x-3 text-sm">
+          <span className="flex items-center gap-1"><Icon name="check" className="h-4 w-4" />答對 {t.correct}</span>
+          <span className="flex items-center gap-1"><Icon name="x" className="h-4 w-4" />答錯 {t.wrong}</span>
+          <span>未答 {left}</span>
         </p>
-        <div className="mt-3 grid max-h-[50vh] grid-cols-6 gap-2 overflow-y-auto p-1">
+        <div className="mt-3 grid min-h-0 grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-2 overflow-y-auto p-1">
           {questions.map((q, i) => {
             const a = answers[q.id]
             return (
               <button
                 key={q.id}
                 type="button"
+                aria-current={i === index ? 'step' : undefined}
+                data-autofocus={i === index ? '' : undefined}
                 aria-label={`第 ${i + 1} 題，${a ? (a.correct ? '答對' : '答錯') : '未答'}`}
                 onClick={() => {
                   go(i)
                   setDialog(null)
                 }}
-                className={`h-11 rounded-lg text-sm font-medium tabular-nums ${i === index ? 'ring-2 ring-primary-600 ring-offset-1' : ''} ${
+                className={`flex h-11 items-center justify-center gap-0.5 rounded-lg border-[3px] text-sm font-medium tabular-nums ${i === index ? 'border-stone-900 font-bold dark:border-white' : 'border-transparent'} ${
                   a ? (a.correct ? 'bg-emerald-700 text-white' : 'bg-red-700 text-white') : 'bg-stone-100 dark:bg-stone-800'
                 }`}
               >
                 {i + 1}
+                {a && <Icon name={a.correct ? 'check' : 'x'} className="h-3.5 w-3.5" />}
               </button>
             )
           })}
         </div>
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex shrink-0 flex-wrap justify-end gap-2">
           <button type="button" className="btn-secondary" onClick={() => setDialog(null)}>
             關閉
           </button>

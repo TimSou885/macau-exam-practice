@@ -52,7 +52,7 @@ export default function Home() {
             </Link>
           )}
           <div className="card">
-            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-4">
               <Stat label="今日已答" value={stats.days[dayKey(now)] ?? 0} unit="題" />
               <Stat label="連續練習" value={streak(stats.days, now)} unit="天" />
               <Stat label="累計作答" value={stats.totalAnswered} unit="題" />
@@ -79,10 +79,10 @@ export default function Home() {
               430 學士學位程度與 260 高中畢業程度綜合能力評估。每題附解析，答錯的題目會自動安排複習。
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/quiz/430?category=all&count=10" className="btn bg-white text-primary-800 hover:bg-primary-50">
+              <Link to="/quiz/430?category=all&count=10" className="btn bg-white text-primary-800 hover:bg-primary-50 focus-visible:ring-white focus-visible:ring-offset-primary-800">
                 試做 10 題 430
               </Link>
-              <Link to="/quiz/260?category=all&count=10" className="btn border border-primary-300 text-white hover:bg-primary-700">
+              <Link to="/quiz/260?category=all&count=10" className="btn border border-primary-300 text-white hover:bg-primary-700 focus-visible:ring-white focus-visible:ring-offset-primary-800">
                 試做 10 題 260
               </Link>
           </div>
@@ -102,9 +102,9 @@ export default function Home() {
       )}
 
       <section>
-        <div className="mb-3 flex items-baseline justify-between">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3">
           <h2 className="h2">選擇考試</h2>
-          <a href="/430-vs-260" className="link text-sm">
+          <a href="/430-vs-260" className="link inline-flex min-h-[40px] items-center text-sm">
             430 與 260 有何分別？
           </a>
         </div>

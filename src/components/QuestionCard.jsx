@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { LAW_TOPICS, categoryName } from '../data'
 import { topicOf } from '../lib/pick'
 import { toggleBookmark, useStore } from '../lib/store'
@@ -9,7 +10,7 @@ const OPTION_STYLES = {
   selected: 'border-primary-600 bg-primary-50 dark:border-primary-400 dark:bg-primary-900/40',
   correct: 'border-emerald-600 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-950/50',
   wrong: 'border-red-600 bg-red-50 dark:border-red-500 dark:bg-red-950/50',
-  dim: 'border-stone-200 opacity-60 dark:border-stone-800',
+  dim: 'border-stone-200 text-stone-600 dark:border-stone-800 dark:text-stone-400',
 }
 const KEY_STYLES = {
   idle: 'border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-300',
@@ -32,7 +33,10 @@ function sourceTag(q) {
   return null
 }
 
-export default function QuestionCard({ question, selectedKey, answer, onSelect, disabled, showVerdict = true }) {
+export default function QuestionCard({ question, selectedKey, answer, onSelect, disabled, showVerdict = true, hideBookmark = false }) {
+  const stemId = useId()
+  const locked = Boolean(answer) || !onSelect
+  const Option = locked ? 'div' : 'button'
   const saved = useStore((s) => s.bookmarks.includes(question.id))
   const tag = sourceTag(question)
   const correct = answer && selectedKey === answer.correctKey
@@ -46,40 +50,42 @@ export default function QuestionCard({ question, selectedKey, answer, onSelect, 
           </span>
           {tag && <span className="tag">{tag}</span>}
         </div>
-        <button
-          type="button"
-          onClick={() => toggleBookmark(question.id, answer)}
-          aria-pressed={saved}
-          aria-label={saved ? '取消收藏' : '收藏此題'}
-          title={saved ? '取消收藏' : '收藏此題'}
-          className={`-my-2 -mr-2 flex h-11 w-11 items-center justify-center rounded-full hover:bg-stone-100 dark:hover:bg-stone-800 ${
-            saved ? 'text-amber-600 dark:text-amber-400' : 'text-stone-500 dark:text-stone-400'
-          }`}
-        >
-          <Icon name="bookmark" filled={saved} />
-        </button>
+        {!hideBookmark && (
+          <button
+            type="button"
+            onClick={() => toggleBookmark(question.id, answer)}
+            aria-pressed={saved}
+            aria-label="收藏此題"
+            title={saved ? '取消收藏' : '收藏此題'}
+            className={`-my-2 -mr-2 flex h-11 w-11 items-center justify-center rounded-full hover:bg-stone-100 dark:hover:bg-stone-800 ${
+              saved ? 'text-amber-600 dark:text-amber-400' : 'text-stone-500 dark:text-stone-400'
+            }`}
+          >
+            <Icon name="bookmark" filled={saved} />
+          </button>
+        )}
       </div>
 
-      <QuestionBody text={question.question} />
+      <div id={stemId} tabIndex={-1} data-stem>
+        <QuestionBody text={question.question} />
+      </div>
 
-      <div className="mt-5 flex flex-col gap-2.5" role="radiogroup" aria-label="選項">
+      <div className="mt-5 flex flex-col gap-2.5" role={locked ? 'list' : 'group'} aria-labelledby={stemId}>
         {question.options.map((opt) => {
           const st = optionState(opt.key, selectedKey, answer)
           return (
-            <button
+            <Option
               key={opt.key}
-              type="button"
-              role="radio"
-              aria-checked={opt.key === selectedKey}
-              aria-disabled={Boolean(answer) || disabled}
+              {...(locked
+                ? { role: 'listitem' }
+                : { type: 'button', 'aria-pressed': opt.key === selectedKey, 'aria-disabled': disabled, onClick: () => !disabled && onSelect(opt.key) })}
               data-key={opt.key}
-              onClick={() => !answer && !disabled && onSelect?.(opt.key)}
-              className={`flex min-h-[52px] w-full items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left transition ${OPTION_STYLES[st]} ${answer ? 'cursor-default' : ''}`}
+              className={`flex min-h-[52px] w-full flex-wrap items-center gap-3 rounded-xl border-2 px-[min(0.75rem,12px)] py-2.5 text-left transition ${OPTION_STYLES[st]}`}
             >
-              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-sm font-semibold ${KEY_STYLES[st]}`}>
+              <span className={`flex h-[min(2rem,40px)] w-[min(2rem,40px)] shrink-0 items-center justify-center rounded-lg border text-sm font-semibold ${KEY_STYLES[st]}`}>
                 {opt.key}
               </span>
-              <span className="min-w-0 flex-1 break-words leading-snug">{opt.text}</span>
+              <span className="min-w-[6rem] flex-1 break-words leading-snug">{opt.text}</span>
               {st === 'correct' && (
                 <span className="flex items-center gap-1 text-sm font-medium text-emerald-800 dark:text-emerald-300">
                   <Icon name="check" />
@@ -92,7 +98,7 @@ export default function QuestionCard({ question, selectedKey, answer, onSelect, 
                   <span className="sr-only sm:not-sr-only">你的選擇</span>
                 </span>
               )}
-            </button>
+            </Option>
           )
         })}
       </div>

@@ -19,3 +19,5 @@ ts	phase	decision	why	evidence	result
 2027-01-02T17:57:10Z	round1	checked all 446 official law items against current law; updated 47, retired 2	amendments in 2021, 2023, 2024 and 2025 made some keys wrong	.audit/law-audit.md, question-banks/law-updates/	bank gate passes
 2027-01-02T17:57:10Z	round1	did not bulk import SAFP's 2026 question PDF	it is marked all rights reserved; importing it is the owner's call	https://concurso-uni.safp.gov.mo/safp/法例選擇題.pdf	open for owner
 2027-01-02T17:57:10Z	round1	added 76 reading items per exam	reading was the thinnest subject	question-banks/generated/reading-more-430.js	fresh reviewer solved all 152, no defects; bank now 2603
+2027-01-02T17:59:16Z	round2	fixed most of 44 accessibility and usability findings	axe scan plus keyboard and zoom walkthrough	scripts/e2e.mjs keyboard selection and skipped questions	axe violations across 316 page states fell from 6 rules to 1, which was then fixed
+2027-01-02T17:59:16Z	round2	kept the sprint card where it was	moving it would change the running demand test	src/pages/Result.jsx	skipped finding 31

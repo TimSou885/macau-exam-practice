@@ -53,12 +53,15 @@ export default function SpacedReview() {
             <h2 className="h2">未來 7 天</h2>
             <ol className="mt-4 grid grid-cols-7 gap-2">
               {week.map((n, i) => (
-                <li key={i} className="flex flex-col items-center gap-1.5 text-xs">
-                  <span className="text-sm font-semibold tabular-nums">{n}</span>
-                  <div className="flex h-24 w-full max-w-[2.5rem] items-end rounded-md bg-stone-100 dark:bg-stone-800">
-                    <div className={`w-full rounded-md ${i === 0 ? 'bg-primary-600 dark:bg-primary-400' : 'bg-primary-300 dark:bg-primary-700'}`} style={{ height: `${(n / peak) * 100}%` }} />
-                  </div>
+                <li key={i} className="flex min-w-0 flex-col-reverse items-center gap-1.5 text-xs">
                   <span className="muted">{i === 0 ? '今天' : i === 1 ? '明天' : weekday(addDays(now, i))}</span>
+                  <div className="flex h-24 w-full max-w-[2.5rem] items-end rounded-md bg-stone-100 dark:bg-stone-800">
+                    <div data-bar-fill className={`w-full rounded-md ${i === 0 ? 'bg-primary-600 dark:bg-primary-400' : 'bg-primary-300 dark:bg-primary-700'}`} style={{ height: `${(n / peak) * 100}%` }} />
+                  </div>
+                  <span className="text-sm font-semibold tabular-nums">
+                    {n}
+                    <span className="sr-only">題</span>
+                  </span>
                 </li>
               ))}
             </ol>
@@ -68,7 +71,7 @@ export default function SpacedReview() {
 
       <section className="card">
         <h2 className="h2">複習怎樣安排</h2>
-        <ol className="mt-4 grid grid-cols-5 gap-2 text-center">
+        <ol className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(3.25rem,1fr))] gap-2 text-center">
           {REVIEW_INTERVAL_DAYS.map((d, i) => (
             <li key={d} className="rounded-xl bg-stone-100 px-1 py-3 dark:bg-stone-800">
               <span className="block font-semibold">{d} 天</span>
@@ -88,7 +91,10 @@ export default function SpacedReview() {
           </button>
         </div>
       )}
-      <Confirm open={confirm} title="清空複習排程？" confirmLabel="清空" onConfirm={clearSchedule} onClose={() => setConfirm(false)}>
+      <Confirm open={confirm} title="清空複習排程？" confirmLabel="清空" onConfirm={() => {
+          clearSchedule()
+          setTimeout(() => document.getElementById('main')?.focus())
+        }} onClose={() => setConfirm(false)}>
         所有排程會被刪除，錯題本不受影響。
       </Confirm>
     </div>

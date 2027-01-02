@@ -21,7 +21,7 @@ export default function Challenge() {
 
   const header = <PageHeader title="挑戰模式">各科隨機出題，答錯 {CHALLENGE_LIVES} 題即止。撐到最後一題就算通關。</PageHeader>
   if (loading) return <LoadingBlock />
-  if (error) return <LoadError message={error.message} onRetry={retry} />
+  if (error) return <LoadError as="h1" message={error.message} onRetry={retry} />
 
   const max = Math.min(MAX_ROUND, poolIds(catalogs[examType]).length)
   const count = preset ?? Number(custom)
@@ -41,7 +41,7 @@ export default function Challenge() {
       <section className="card space-y-6">
         <fieldset>
           <legend className="h2 mb-3">考試</legend>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3">
             {EXAM_LIST.map((e) => (
               <button
                 key={e.id}
@@ -88,7 +88,7 @@ export default function Challenge() {
                 aria-describedby="custom-hint"
                 className="input w-32"
               />
-              <p id="custom-hint" className="mt-1 min-h-[1.25rem] text-sm text-red-700 dark:text-red-400">
+              <p id="custom-hint" aria-live="polite" className="mt-1 min-h-[1.25rem] text-sm text-red-700 dark:text-red-400">
                 {custom !== '' && !valid && `請輸入 ${MIN} 至 ${max} 之間的整數。`}
               </p>
             </div>

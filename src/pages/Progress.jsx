@@ -6,7 +6,7 @@ import { useCatalog } from '../hooks/useLoad'
 import { formatDay, formatDuration, weekday } from '../lib/format'
 import { dayKey, lastDays, percent, streak } from '../lib/progress'
 import { MODES, RECENT_RESULTS, sessionLabel } from '../lib/session'
-import { exportBackup, importBackup, resetProgress, updateSettings, useStore } from '../lib/store'
+import { exportBackup, getState, importBackup, parseBackup, resetProgress, updateSettings, useStore } from '../lib/store'
 
 const THEMES = [
   ['system', '跟隨系統'],
@@ -18,6 +18,11 @@ function Backup() {
   const input = useRef(null)
   const [message, setMessage] = useState('')
   const [confirm, setConfirm] = useState(false)
+  const [pending, setPending] = useState(null)
+  const apply = (data) => {
+    importBackup(data)
+    setMessage('已匯入備份。')
+  }
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([exportBackup()], { type: 'application/json' }))
@@ -31,8 +36,10 @@ function Backup() {
     e.target.value = ''
     if (!file) return
     try {
-      importBackup(await file.text())
-      setMessage('已匯入備份。')
+      const data = parseBackup(await file.text())
+      const s = getState()
+      if (s.stats.totalAnswered || s.wrongAnswers.length || s.bookmarks.length) setPending(data)
+      else apply(data)
     } catch (err) {
       setMessage(err.message)
     }
@@ -57,6 +64,9 @@ function Backup() {
       <p className="mt-2 text-sm" role="status">
         {message}
       </p>
+      <Confirm open={Boolean(pending)} title="用備份取代現有紀錄？" confirmLabel="匯入" onConfirm={() => apply(pending)} onClose={() => setPending(null)}>
+        現有 {getState().stats.totalAnswered} 題作答紀錄會被備份中的 {pending?.stats.totalAnswered} 題取代，無法復原。
+      </Confirm>
       <Confirm
         open={confirm}
         title="清除所有紀錄？"
@@ -92,7 +102,7 @@ export default function Progress() {
       ) : (
         <>
           <section className="card">
-            <dl className="grid grid-cols-3 gap-4">
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-4">
               <Stat label="累計作答" value={stats.totalAnswered} unit="題" />
               <Stat label="正確率" value={percent(stats.totalCorrect, stats.totalAnswered)} unit="%" />
               <Stat label="連續練習" value={streak(stats.days, now)} unit="天" />
@@ -100,21 +110,24 @@ export default function Progress() {
             <h2 className="muted mt-6 text-sm font-medium">最近 7 天作答量</h2>
             <ol className="mt-3 grid grid-cols-7 gap-2">
               {week.map((d, i) => (
-                <li key={d.key} className="flex flex-col items-center gap-1.5 text-xs">
-                  <span className="text-sm font-semibold tabular-nums">{d.count}</span>
-                  <div className="flex h-20 w-full max-w-[2.5rem] items-end rounded-md bg-stone-100 dark:bg-stone-800">
-                    <div className="w-full rounded-md bg-primary-600 dark:bg-primary-400" style={{ height: `${(d.count / peak) * 100}%` }} />
-                  </div>
+                <li key={d.key} className="flex min-w-0 flex-col-reverse items-center gap-1.5 text-xs">
                   <span className="muted">{i === 6 ? '今天' : weekday(d.time)}</span>
+                  <div className="flex h-20 w-full max-w-[2.5rem] items-end rounded-md bg-stone-100 dark:bg-stone-800">
+                    <div data-bar-fill className="w-full rounded-md bg-primary-600 dark:bg-primary-400" style={{ height: `${(d.count / peak) * 100}%` }} />
+                  </div>
+                  <span className="text-sm font-semibold tabular-nums">
+                    {d.count}
+                    <span className="sr-only">題</span>
+                  </span>
                 </li>
               ))}
             </ol>
           </section>
 
           <section className="card">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="h2">各科進度</h2>
-              <div className="flex gap-2">
+              <div className="flex gap-2" role="group" aria-label="選擇考試">
                 {EXAM_LIST.map((e) => (
                   <button key={e.id} type="button" className="chip" aria-pressed={e.id === exam.id} onClick={() => updateSettings({ examType: e.id })}>
                     {e.id}
@@ -129,8 +142,8 @@ export default function Progress() {
                 const done = ids.filter((id) => history[id]).length
                 return (
                   <li key={c.id}>
-                    <div className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
-                      <Link to={`/practice/${exam.id}?category=${c.id}`} className="link">
+                    <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 text-sm">
+                      <Link to={`/practice/${exam.id}?category=${c.id}`} className="link inline-flex min-h-[32px] items-center">
                         {c.name}
                       </Link>
                       <span className="muted tabular-nums">
@@ -187,6 +200,7 @@ export default function Progress() {
         </fieldset>
         <div className="mt-3 divide-y divide-stone-200 dark:divide-stone-800">
           <Toggle label="選後即核對" hint="點選選項後立即顯示答案" checked={settings.instant} onChange={(instant) => updateSettings({ instant })} />
+          <Toggle label="鍵盤快捷鍵" hint="1–4 或 A–D 選擇，Enter 確認，方向鍵切換題目" checked={settings.shortcuts} onChange={(shortcuts) => updateSettings({ shortcuts })} />
           <Toggle label="答對後移出錯題本" hint="題目仍會留在間隔複習排程" checked={settings.autoRemove} onChange={(autoRemove) => updateSettings({ autoRemove })} />
         </div>
       </section>

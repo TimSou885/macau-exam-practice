@@ -42,10 +42,14 @@ export function tally(s) {
   return { answered: list.length, correct, wrong: list.length - correct }
 }
 
-export function isOver(s) {
+/** Index to move to after the current question, or null when the round is over. */
+export function nextIndex(s) {
   const lives = MODES[s.mode].lives
-  if (lives && tally(s).wrong >= lives) return true
-  return s.index >= s.questions.length - 1
+  const last = s.questions.length - 1
+  if (lives) return tally(s).wrong >= lives || s.index >= last ? null : s.index + 1
+  if (s.index < last) return s.index + 1
+  const open = s.questions.findIndex((q) => !s.answers[q.id])
+  return open === -1 ? null : open
 }
 
 export function finishSession(s, now) {

@@ -14,7 +14,7 @@ export default function ReviewTabs() {
     { id: 'saved', to: '/wrong?tab=saved', label: '收藏', n: saved },
   ]
   return (
-    <nav aria-label="複習分類" className="grid grid-cols-3 gap-1 rounded-xl bg-stone-200/70 p-1 dark:bg-stone-800">
+    <nav aria-label="複習分類" className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-1 rounded-xl bg-stone-200/70 p-1 dark:bg-stone-800">
       {tabs.map((t) => (
         <Link
           key={t.id}
@@ -25,7 +25,7 @@ export default function ReviewTabs() {
           }`}
         >
           {t.label}
-          <span className="tabular-nums opacity-75">{t.n}</span>
+          <span className="tabular-nums">{t.n}</span>
         </Link>
       ))}
     </nav>

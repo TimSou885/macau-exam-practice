@@ -46,6 +46,12 @@ export function categoryName(category, examType) {
   return exam.categories.find((c) => c.id === category)?.name ?? category
 }
 
+/** Label for a category that may mix questions from both exams. */
+export function groupName(category, questions) {
+  const names = [...new Set(questions.filter((q) => q.category === category).map((q) => categoryName(category, q.examType)))]
+  return names.join('／') || categoryName(category)
+}
+
 export const LAW_TOPICS = {
   constitution: '憲法',
   basic: '基本法',

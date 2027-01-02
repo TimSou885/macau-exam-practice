@@ -3,7 +3,7 @@ import { STORAGE_KEYS } from '../data/examMeta.js'
 import { EMPTY_STATS, applyAnswer } from './progress.js'
 import { finishSession, pushResult } from './session.js'
 
-const DEFAULT_SETTINGS = { theme: 'system', examType: '430', count: 20, instant: false, autoRemove: true }
+const DEFAULT_SETTINGS = { theme: 'system', examType: '430', count: 20, instant: false, autoRemove: true, shortcuts: true }
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
 const idList = (v) => (Array.isArray(v) ? [...new Set(v.filter((id) => typeof id === 'string'))] : [])
@@ -114,12 +114,20 @@ export function toggleBookmark(id, answer) {
   set({ bookmarks })
 }
 
-export function removeWrong(ids) {
-  const drop = new Set(ids)
-  set({
-    wrongAnswers: state.wrongAnswers.filter((id) => !drop.has(id)),
-    reviewSchedule: omit(state.reviewSchedule, ids),
-  })
+export function clearWrong() {
+  set({ wrongAnswers: [], reviewSchedule: omit(state.reviewSchedule, state.wrongAnswers) })
+}
+
+/** Removes one entry from a list and returns a function that puts it back. */
+export function removeFromList(field, id) {
+  const at = state[field].indexOf(id)
+  set({ [field]: state[field].filter((x) => x !== id) })
+  return () => {
+    if (state[field].includes(id)) return
+    const list = [...state[field]]
+    list.splice(at, 0, id)
+    set({ [field]: list })
+  }
 }
 
 export function clearSchedule() {
@@ -144,15 +152,21 @@ export function exportBackup() {
   return JSON.stringify({ app: 'macau430', version: 1, data: Object.fromEntries(BACKUP_NAMES.map((n) => [n, state[n]])) })
 }
 
-export function importBackup(text) {
+export function parseBackup(text) {
   let parsed
   try {
     parsed = JSON.parse(text)
   } catch {
     parsed = null
   }
-  if (parsed?.app !== 'macau430' || !isObject(parsed.data)) throw new Error('這不是本站匯出的備份檔。')
-  set({ ...Object.fromEntries(BACKUP_NAMES.map((n) => [n, PARSERS[n](parsed.data[n])])), session: null })
+  if (parsed?.app !== 'macau430' || !isObject(parsed.data) || !Number.isFinite(parsed.data.stats?.totalAnswered)) {
+    throw new Error('這不是本站匯出的備份檔，或檔案已損壞。')
+  }
+  return Object.fromEntries(BACKUP_NAMES.map((n) => [n, PARSERS[n](parsed.data[n])]))
+}
+
+export function importBackup(data) {
+  set({ ...data, session: null })
 }
 
 export function resetProgress() {

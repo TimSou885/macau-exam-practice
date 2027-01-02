@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, useSearchParams, useParams } from 'react-router-dom'
 import Icon from '../components/Icon'
 import LoadError from '../components/LoadError'
@@ -19,6 +19,16 @@ export default function Practice() {
   const settings = useStore((s) => s.settings)
   const history = useStore((s) => s.history)
   const byCategory = useStore((s) => s.stats.byCategory[examType])
+  const lawRef = useRef(null)
+  const revealLaw = useRef(false)
+  const requested = params.get('category')
+
+  useEffect(() => {
+    if (revealLaw.current && lawRef.current) {
+      revealLaw.current = false
+      lawRef.current.scrollIntoView({ block: 'nearest' })
+    }
+  }, [requested])
 
   useEffect(() => {
     if (exam) updateSettings({ examType })
@@ -26,10 +36,9 @@ export default function Practice() {
 
   if (!exam) return <NotFound />
   if (loading) return <LoadingBlock />
-  if (error) return <LoadError message={error.message} onRetry={retry} />
+  if (error) return <LoadError as="h1" message={error.message} onRetry={retry} />
 
   const catalog = catalogs[examType]
-  const requested = params.get('category')
   const category = exam.categories.some((c) => c.id === requested) ? requested : 'all'
   const topic = category === 'law' && LAW_TOPICS[params.get('topic')] ? params.get('topic') : null
   const ids = poolIds(catalog, category, topic)
@@ -40,6 +49,7 @@ export default function Practice() {
     const next = {}
     if (c !== 'all') next.category = c
     if (t) next.topic = t
+    revealLaw.current = c === 'law' && category !== 'law'
     setParams(next, { replace: true })
   }
 
@@ -56,7 +66,7 @@ export default function Practice() {
       <PageHeader
         title={`${exam.name}練習`}
         action={
-          <div className="flex gap-1 rounded-xl bg-stone-200/70 p-1 dark:bg-stone-800">
+          <nav aria-label="切換考試" className="flex gap-1 rounded-xl bg-stone-200/70 p-1 dark:bg-stone-800">
             {EXAM_LIST.map((e) => (
               <Link
                 key={e.id}
@@ -69,19 +79,19 @@ export default function Practice() {
                 {e.id}
               </Link>
             ))}
-          </div>
+          </nav>
         }
       >
         {exam.fullName}
       </PageHeader>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_min(20rem,35%)]">
         <div className="space-y-6">
           <section aria-labelledby="cat-title">
             <h2 id="cat-title" className="h2 mb-3">
               科目
             </h2>
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] sm:gap-3">
               {options.map((c) => {
                 const list = poolIds(catalog, c.id)
                 const done = seen(list)
@@ -99,13 +109,13 @@ export default function Practice() {
                         : 'border-stone-200 bg-white hover:border-stone-400 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-stone-600'
                     }`}
                   >
-                    <span className="flex items-center gap-2 sm:gap-3">
+                    <span className="flex flex-wrap items-center gap-2 sm:gap-3">
                       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl ${active ? 'bg-primary-600 text-white' : 'bg-stone-100 text-primary-700 dark:bg-stone-800 dark:text-primary-300'}`}>
                         <Icon name={c.id} />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{c.name}</span>
-                        <span className="muted hidden truncate text-sm sm:block">{c.hint}</span>
+                        <span className="muted hidden text-sm sm:block">{c.hint}</span>
                       </span>
                     </span>
                     <span className="mt-3 block" aria-hidden="true">
@@ -124,7 +134,7 @@ export default function Practice() {
           </section>
 
           {category === 'law' && (
-            <section aria-labelledby="law-title">
+            <section ref={lawRef} aria-labelledby="law-title">
               <h2 id="law-title" className="h2 mb-3">
                 法例範圍
               </h2>
@@ -146,8 +156,8 @@ export default function Practice() {
 
         <aside className="card h-fit space-y-5 lg:sticky lg:top-24">
           <div>
-            <h2 className="h2 mb-3">每輪題數</h2>
-            <div className="grid grid-cols-4 gap-2">
+            <h2 id="count-title" className="h2 mb-3">每輪題數</h2>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(3rem,1fr))] gap-2" role="group" aria-labelledby="count-title">
               {ROUND_SIZES.map((n) => (
                 <button key={n} type="button" className="chip px-0" aria-pressed={settings.count === n} onClick={() => updateSettings({ count: n })}>
                   {n}
@@ -156,7 +166,7 @@ export default function Practice() {
             </div>
           </div>
           <Toggle label="選後即核對" hint="省去按「確認答案」" checked={settings.instant} onChange={(instant) => updateSettings({ instant })} />
-          <div className="fixed inset-x-0 bottom-[calc(var(--bottom-tab-height)+env(safe-area-inset-bottom))] z-20 border-t border-stone-200 bg-white/95 p-3 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95 md:static md:border-0 md:bg-transparent md:p-0 dark:md:bg-transparent md:backdrop-blur-none">
+          <div data-fixed-cta className="fixed inset-x-0 bottom-[calc(var(--bottom-tab-height)+env(safe-area-inset-bottom))] z-20 border-t border-stone-200 bg-white/95 p-3 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95 md:static md:border-0 md:bg-transparent md:p-0 dark:md:bg-transparent md:backdrop-blur-none">
             {count > 0 ? (
               <Link to={`/quiz/${examType}?${query}`} className="btn-primary w-full">
                 開始練習 · {topic ? LAW_TOPICS[topic] : categoryName(category, examType)} {count} 題
@@ -168,7 +178,7 @@ export default function Practice() {
           <p className="muted text-xs">系統會優先抽出你未做過的題目。</p>
         </aside>
       </div>
-      <div className="h-16 md:hidden" aria-hidden="true" />
+      <div data-cta-spacer className="h-16 md:hidden" aria-hidden="true" />
     </div>
   )
 }

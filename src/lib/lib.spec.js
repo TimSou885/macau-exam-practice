@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { pickIds, poolIds, topicOf } from './pick'
 import { EMPTY_STATS, addDays, applyAnswer, dayKey, dueIds, forecast, nextReview, streak } from './progress'
 import { parseQuestion, questionSummary } from './questionText'
-import { clampCount, createSession, finishSession, isOver, pushResult } from './session'
+import { clampCount, createSession, finishSession, nextIndex, pushResult } from './session'
 
 const now = new Date(2027, 0, 10, 15).getTime()
 const base = () => ({ wrongAnswers: [], bookmarks: [], reviewSchedule: {}, answers: {}, history: {}, stats: EMPTY_STATS, settings: { autoRemove: true } })
@@ -79,8 +79,10 @@ describe('session', () => {
     answers: Object.fromEntries(questions.slice(0, wrong).map((x) => [x.id, res(false)])),
   })
   it('ends a challenge on the fifth mistake', () => {
-    expect(isOver(make('challenge', 4))).toBe(false)
-    expect(isOver(make('challenge', 5))).toBe(true)
+    expect(nextIndex(make('challenge', 4))).toBe(1)
+    expect(nextIndex(make('challenge', 5))).toBeNull()
+    expect(nextIndex({ ...make('practice', 2), index: 5 })).toBe(2)
+    expect(nextIndex({ ...make('practice', 6), index: 5 })).toBeNull()
     expect(finishSession(make('challenge', 5), now).outcome).toBe('failed')
     expect(finishSession(make('practice', 5), now).outcome).toBe('quit')
   })
@@ -104,6 +106,7 @@ describe('questionText', () => {
       { type: 'data', kind: 'bar', caption: '收入', header: ['年', '值'], rows: [['2020', '5']] },
       { type: 'text', text: '多少？' },
     ])
-    expect(questionSummary('文章。\n\n主旨？')).toBe('主旨？')
+    expect(questionSummary('文章。\n\n主旨？')).toBe('文章。｜主旨？')
+    expect(questionSummary(text)).toBe('收入｜多少？')
   })
 })
