@@ -17,6 +17,7 @@ beforeAll(async () => {
     `CREATE TABLE IF NOT EXISTS questions (id TEXT PRIMARY KEY NOT NULL, category TEXT NOT NULL, question TEXT NOT NULL,
      options TEXT NOT NULL, correct_key TEXT NOT NULL, explanation TEXT, exam_types TEXT NOT NULL)`,
   ).run()
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS question_reports (question_id TEXT PRIMARY KEY NOT NULL, count INTEGER NOT NULL DEFAULT 0)').run()
   const insert = env.DB.prepare('INSERT OR REPLACE INTO questions VALUES (?, ?, ?, ?, ?, ?, ?)')
   const options = JSON.stringify([{ key: 'A', text: 'a' }, { key: 'B', text: 'b' }])
   await env.DB.batch([
@@ -55,6 +56,14 @@ describe('questions API', () => {
     expect((await post('/api/questions/verify', null)).status).toBe(400)
     expect((await post('/api/questions/verify', { questionId: {}, selectedKey: 'A' })).status).toBe(400)
     expect((await post('/api/questions/by-ids', { ids: 'q-1' })).status).toBe(400)
+  })
+
+  it('counts reports for known questions only', async () => {
+    await post('/api/questions/report', { questionId: 'q-1' })
+    await post('/api/questions/report', { questionId: 'q-1' })
+    expect((await post('/api/questions/report', { questionId: 'nope' })).status).toBe(404)
+    const { results } = await env.DB.prepare('SELECT * FROM question_reports').all()
+    expect(results).toEqual([{ question_id: 'q-1', count: 2 }])
   })
 
   it('still serves the legacy count and list endpoints', async () => {

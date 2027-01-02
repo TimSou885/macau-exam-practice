@@ -40,7 +40,9 @@ export default function Practice() {
 
   const catalog = catalogs[examType]
   const category = exam.categories.some((c) => c.id === requested) ? requested : 'all'
-  const topic = category === 'law' && LAW_TOPICS[params.get('topic')] ? params.get('topic') : null
+  const pastCount = category === 'all' || category === 'law' ? 0 : poolIds(catalog, category, 'past').length
+  const wanted = params.get('topic')
+  const topic = (category === 'law' && LAW_TOPICS[wanted]) || (wanted === 'past' && pastCount) ? wanted : null
   const ids = poolIds(catalog, category, topic)
   const count = Math.min(settings.count, ids.length)
   const seen = (list) => list.filter((id) => history[id]).length
@@ -152,6 +154,21 @@ export default function Practice() {
               </div>
             </section>
           )}
+          {pastCount > 0 && (
+            <section aria-labelledby="source-title">
+              <h2 id="source-title" className="h2 mb-3">
+                題目來源
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="chip" aria-pressed={!topic} onClick={() => choose(category)}>
+                  全部
+                </button>
+                <button type="button" className="chip" aria-pressed={topic === 'past'} onClick={() => choose(category, 'past')}>
+                  只做歷屆回憶題 <span className="tabular-nums opacity-80">{pastCount}</span>
+                </button>
+              </div>
+            </section>
+          )}
         </div>
 
         <aside className="card h-fit space-y-5 lg:sticky lg:top-24">
@@ -169,7 +186,7 @@ export default function Practice() {
           <div data-fixed-cta className="fixed inset-x-0 bottom-[calc(var(--bottom-tab-height)+env(safe-area-inset-bottom))] z-20 border-t border-stone-200 bg-white/95 p-3 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95 md:static md:border-0 md:bg-transparent md:p-0 dark:md:bg-transparent md:backdrop-blur-none">
             {count > 0 ? (
               <Link to={`/quiz/${examType}?${query}`} className="btn-primary w-full">
-                開始練習 · {topic ? LAW_TOPICS[topic] : categoryName(category, examType)} {count} 題
+                開始練習 · {LAW_TOPICS[topic] ?? categoryName(category, examType)} {count} 題
               </Link>
             ) : (
               <p className="muted text-center">這個範圍暫時沒有題目。</p>

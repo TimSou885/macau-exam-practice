@@ -46,6 +46,10 @@ export async function fetchQuestionsByIds(ids, examType) {
   return pages.flatMap((p) => p.questions)
 }
 
+export function reportQuestion(questionId) {
+  return request('/api/questions/report', { questionId })
+}
+
 export function verifyAnswer(questionId, selectedKey) {
   return request('/api/questions/verify', { questionId, selectedKey })
 }

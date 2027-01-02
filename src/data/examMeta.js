@@ -76,6 +76,8 @@ export const STORAGE_KEYS = {
   bookmarks: 'macau-exam-bookmarks',
   session: 'macau-exam-session',
   results: 'macau-exam-results',
+  notes: 'macau-exam-notes',
+  reported: 'macau-exam-reported',
 }
 
 export const REVIEW_INTERVAL_DAYS = [1, 3, 7, 15, 30]

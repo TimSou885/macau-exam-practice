@@ -265,6 +265,32 @@ await test('keyboard selection and skipped questions', async () => {
   await page.context().close()
 })
 
+await test('notes, reports, goals and past filter', async () => {
+  const page = await open()
+  await page.goto(`${BASE}/practice/430?category=math`)
+  await page.getByRole('button', { name: /只做歷屆回憶題/ }).click()
+  await link(page, '開始練習').click()
+  const q = await answer(page, true)
+  assert.match(q.id, /^430-past-math/)
+  await btn(page, '加筆記').click()
+  await page.getByLabel('我的筆記').pressSequentially('abc 12')
+  await btn(page, '儲存筆記').click()
+  await btn(page, '這題有錯？').click()
+  await page.getByText('已收到回報').waitFor()
+  await page.goto(`${BASE}/wrong?tab=saved`)
+  await page.locator('button[aria-expanded]').click()
+  await page.getByText('abc 12').waitFor()
+  await page.goto(BASE)
+  await btn(page, '設定目標').click()
+  await btn(page, '30').click()
+  const d = new Date(Date.now() + 10 * 864e5)
+  await page.getByLabel('考試日期').fill(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
+  await page.getByText('距離考試 10 天').waitFor()
+  await page.getByText('今日目標 1 / 30').waitFor()
+  await shot(page, 'goal')
+  await page.context().close()
+})
+
 await test('charts and mobile layout fit the screen', async () => {
   const all = [...bank.values()]
   const picks = ['bar', 'line', 'pie'].map((k) => all.find((q) => q.question.includes(`[[${k}]]`)))

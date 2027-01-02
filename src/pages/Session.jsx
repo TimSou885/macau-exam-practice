@@ -238,7 +238,7 @@ function Runner({ session, onLeave }) {
   const onKey = useRef()
   onKey.current = (e) => {
     if (!shortcuts || dialog || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.repeat) return
-    if (e.target.closest?.('[data-scroll]')) return
+    if (e.target.closest?.('[data-scroll], textarea, input')) return
     const k = e.key.toLowerCase()
     const n = '1234'.includes(k) ? Number(k) - 1 : 'abcd'.indexOf(k)
     const focused = e.target.closest?.('button[data-key]')?.dataset.key

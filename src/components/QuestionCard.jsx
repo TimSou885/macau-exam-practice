@@ -4,6 +4,7 @@ import { topicOf } from '../lib/pick'
 import { toggleBookmark, useStore } from '../lib/store'
 import Icon from './Icon'
 import QuestionBody from './QuestionBody'
+import QuestionTools from './QuestionTools'
 
 const OPTION_STYLES = {
   idle: 'border-stone-200 bg-white hover:border-primary-400 hover:bg-primary-50/50 dark:border-stone-700 dark:bg-stone-900 dark:hover:border-primary-500 dark:hover:bg-stone-800',
@@ -121,6 +122,7 @@ export default function QuestionCard({ question, selectedKey, answer, onSelect, 
           </div>
         )}
       </div>
+      {answer && <QuestionTools key={question.id} id={question.id} answer={answer} />}
     </article>
   )
 }

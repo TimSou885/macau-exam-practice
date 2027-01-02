@@ -42,6 +42,8 @@ function Book({ saved, category, onCategory }) {
   const [confirm, setConfirm] = useState(false)
   const [failed, setFailed] = useState({})
   const [undo, setUndo] = useState(null)
+  const [query, setQuery] = useState('')
+  const notes = useStore((s) => s.notes)
   const listRef = useRef(null)
   const undoRef = useRef(null)
   const focusRow = useRef(null)
@@ -105,7 +107,11 @@ function Book({ saved, category, onCategory }) {
 
   const present = new Set(ids)
   const all = data.filter((q) => present.has(q.id))
-  const list = category === 'all' ? all : all.filter((q) => q.category === category)
+  const inCategory = category === 'all' ? all : all.filter((q) => q.category === category)
+  const term = query.trim().toLowerCase()
+  const list = term
+    ? inCategory.filter((q) => [q.question, notes[q.id], answers[q.id]?.explanation].join(' ').toLowerCase().includes(term))
+    : inCategory
   const counts = EXAM_TYPES[430].categories
     .map((c) => ({ id: c.id, name: groupName(c.id, all), n: all.filter((q) => q.category === c.id).length }))
     .filter((c) => c.n > 0)
@@ -143,14 +149,27 @@ function Book({ saved, category, onCategory }) {
             </button>
           ))}
         </div>
-        {list.length > 0 && (
+        {inCategory.length > 0 && (
           <Link to={`/wrong/quiz?${quiz}`} className="btn-primary w-full sm:w-auto">
-            重練 {Math.min(list.length, MAX_ROUND)} 題
+            重練 {Math.min(inCategory.length, MAX_ROUND)} 題
           </Link>
         )}
       </div>
       {!saved && <p className="muted text-sm">{autoRemove ? '重練時答對或手動移出的題目會離開錯題本' : '手動移出的題目會離開錯題本'}，但仍會按間隔複習排程再出現。</p>}
-      {list.length === 0 && <p className="card muted text-center">{groupName(category, all)}沒有題目。</p>}
+      {all.length > PAGE && (
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setLimit(PAGE)
+          }}
+          placeholder="搜尋題目、解析或筆記"
+          aria-label="搜尋題目、解析或筆記"
+          className="input w-full"
+        />
+      )}
+      {list.length === 0 && <p className="card muted text-center">{term ? '找不到相符的題目。' : `${groupName(category, all)}沒有題目。`}</p>}
       <ul ref={listRef} className="space-y-2">
         {list.slice(0, limit).map((q) => (
           <ReviewItem key={q.id} question={q} answer={answers[q.id]} selectedKey={answers[q.id]?.selectedKey} onOpen={() => reveal(q)} hideBookmark={saved}>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import ExamCards from '../components/ExamCards'
 import Icon from '../components/Icon'
+import StudyGoal from '../components/StudyGoal'
 import { Bar, Stat } from '../components/ui'
 import { CHALLENGE_LIVES, EXAM_TYPES, MAX_ROUND, OFFICIAL_URL } from '../data'
 import { FAQ } from '../data/faq'
@@ -58,6 +59,7 @@ export default function Home() {
               <Stat label="累計作答" value={stats.totalAnswered} unit="題" />
               <Stat label="正確率" value={percent(stats.totalCorrect, stats.totalAnswered)} unit="%" />
             </dl>
+            <StudyGoal done={stats.days[dayKey(now)] ?? 0} now={now} />
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
               {due > 0 && (
                 <Link to="/review/session" className="btn-primary">

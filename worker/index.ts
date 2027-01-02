@@ -240,6 +240,19 @@ async function handleApi(request: Request, env: Env, ctx?: ExecutionContext): Pr
     })
   }
 
+  if (path === '/api/questions/report' && request.method === 'POST') {
+    const body = await readJson(request)
+    const questionId = body?.questionId
+    if (typeof questionId !== 'string' || !questionId) return jsonResponse({ error: 'questionId required' }, 400)
+    const { meta } = await env.DB.prepare(
+      `INSERT INTO question_reports (question_id, count) SELECT id, 1 FROM questions WHERE id = ?
+       ON CONFLICT(question_id) DO UPDATE SET count = count + 1`,
+    )
+      .bind(questionId)
+      .run()
+    return meta.changes ? jsonResponse({ ok: true }) : jsonResponse({ error: 'Question not found' }, 404)
+  }
+
   return jsonResponse({ error: 'Not found' }, 404)
 }
 

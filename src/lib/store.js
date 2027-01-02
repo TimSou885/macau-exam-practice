@@ -3,7 +3,7 @@ import { EXAM_TYPES, ROUND_SIZES, STORAGE_KEYS } from '../data/examMeta.js'
 import { EMPTY_STATS, applyAnswer } from './progress.js'
 import { MODES, finishSession, pushResult } from './session.js'
 
-const DEFAULT_SETTINGS = { theme: 'system', examType: '430', count: 20, instant: false, autoRemove: true, shortcuts: true }
+const DEFAULT_SETTINGS = { theme: 'system', examType: '430', count: 20, instant: false, autoRemove: true, shortcuts: true, goal: 20, examDate: '' }
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
 const idList = (v) => (Array.isArray(v) ? [...new Set(v.filter((id) => typeof id === 'string'))] : [])
@@ -26,10 +26,14 @@ const PARSERS = {
     const s = { ...DEFAULT_SETTINGS, ...(isObject(v) ? v : {}) }
     if (!Object.hasOwn(EXAM_TYPES, s.examType)) s.examType = DEFAULT_SETTINGS.examType
     if (!ROUND_SIZES.includes(s.count)) s.count = DEFAULT_SETTINGS.count
+    if (!(s.goal > 0)) s.goal = DEFAULT_SETTINGS.goal
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s.examDate)) s.examDate = ''
     return s
   },
   history: objectOr({}),
   answers: objectOr({}),
+  notes: (v) => (isObject(v) ? Object.fromEntries(Object.entries(v).filter(([, t]) => typeof t === 'string')) : {}),
+  reported: idList,
   session: (v) => (isRound(v) && v.questions[v.index] ? v : null),
   results: (v) => (Array.isArray(v) ? v.filter((r) => isRound(r) && isObject(r.byCategory) && r.answered > 0) : []),
 }
@@ -135,6 +139,18 @@ export function toggleBookmark(id, answer) {
   const bookmarks = has ? state.bookmarks.filter((b) => b !== id) : [...state.bookmarks, id]
   if (!has && answer && !state.answers[id]) cacheAnswer(id, answer)
   set({ bookmarks })
+}
+
+/** A noted question is bookmarked so the note can be found again. */
+export function saveNote(id, text, answer) {
+  const note = text.trim().slice(0, 500)
+  if (!note) return set({ notes: omit(state.notes, [id]) })
+  if (!state.bookmarks.includes(id)) toggleBookmark(id, answer)
+  set({ notes: { ...state.notes, [id]: note } })
+}
+
+export function markReported(id) {
+  if (!state.reported.includes(id)) set({ reported: [...state.reported, id] })
 }
 
 export function clearWrong() {

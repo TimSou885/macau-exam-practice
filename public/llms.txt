@@ -2,23 +2,23 @@
 
 > Free Traditional Chinese practice for Macau SAR government 430 and 260 comprehensive ability assessments (綜合能力評估). Not affiliated with SAFP.
 
-- Site: https://macau430.com/
-- Canonical: https://macau430.com/
+- [Site](https://macau430.com/)
+- [Canonical](https://macau430.com/)
 - Language: zh-TW (Traditional Chinese)
 - Audience: Candidates preparing for Macau public service open exams (公職開考)
 - Content: Law, math, charts, logic, reading comprehension — practice quizzes with explanations
-- Official exam info: https://concurso-uni.safp.gov.mo/
+- [Official exam info](https://concurso-uni.safp.gov.mo/)
 
 ## Main pages
 
-- Home: https://macau430.com/
-- About / FAQ: https://macau430.com/about
-- 430 syllabus and sample questions: https://macau430.com/430-syllabus
-- 430 vs 260 comparison: https://macau430.com/430-vs-260
-- Choose exam (430 or 260): https://macau430.com/exam
-- 430 practice hub: https://macau430.com/practice/430
-- 260 practice hub: https://macau430.com/practice/260
-- Challenge mode: https://macau430.com/challenge
+- [Home](https://macau430.com/)
+- [About / FAQ](https://macau430.com/about)
+- [430 syllabus and sample questions](https://macau430.com/430-syllabus)
+- [430 vs 260 comparison](https://macau430.com/430-vs-260)
+- [Choose exam (430 or 260)](https://macau430.com/exam)
+- [430 practice hub](https://macau430.com/practice/430)
+- [260 practice hub](https://macau430.com/practice/260)
+- [Challenge mode](https://macau430.com/challenge)
 
 ## Exam types (summary)
 
@@ -27,9 +27,9 @@
 
 ## Crawling
 
-- robots.txt: https://macau430.com/robots.txt
-- sitemap: https://macau430.com/sitemap.xml
-- Extended notes: https://macau430.com/llms-full.txt
+- [robots.txt](https://macau430.com/robots.txt)
+- [sitemap](https://macau430.com/sitemap.xml)
+- [Extended notes](https://macau430.com/llms-full.txt)
 
 ## Disclaimer
 

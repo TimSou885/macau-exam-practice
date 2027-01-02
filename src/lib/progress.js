@@ -13,7 +13,7 @@ export function addDays(time, days) {
   return d.getTime()
 }
 
-function daysUntil(time, now) {
+export function daysUntil(time, now) {
   const start = (t) => new Date(t).setHours(0, 0, 0, 0)
   return Math.round((start(time) - start(now)) / 86400000)
 }
