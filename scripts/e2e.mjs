@@ -280,7 +280,7 @@ await test('charts and mobile layout fit the screen', async () => {
     await shot(page, `mobile-q${i}`)
     if (i < picks.length - 1) await btn(page, '跳過').click()
   }
-  for (const path of ['/', '/exam', '/practice/260', '/challenge', '/review', '/wrong', '/progress', '/430-vs-260', '/about']) {
+  for (const path of ['/', '/exam', '/practice/260', '/challenge', '/review', '/wrong', '/progress', '/430-vs-260', '/430-syllabus', '/about']) {
     await page.goto(BASE + path)
     await page.locator('h1').waitFor()
     await page.locator('[aria-busy]').waitFor({ state: 'detached' })

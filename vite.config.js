@@ -45,7 +45,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg}'],
         navigateFallback: `${base}index.html`.replace(/\/+/g, '/'),
-        navigateFallbackDenylist: [/^\/api\//, /^\/about/, /^\/430-vs-260/, /\.[a-z0-9]+$/],
+        navigateFallbackDenylist: [/^\/api\//, /^\/about/, /^\/430-/, /\.[a-z0-9]+$/],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname === '/api/questions/catalog',

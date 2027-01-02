@@ -16,3 +16,6 @@ dd { margin: .25rem 0 0; }
 .cta { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
 .cta a { background: #216e5d; color: #fff; text-decoration: none; padding: .65rem 1.25rem; border-radius: .75rem; font-weight: 600; }
 .site-footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); text-align: center; }
+.sample { background: var(--card); border: 1px solid var(--line); border-radius: .75rem; padding: .5rem 1.25rem; margin: 1.25rem 0; }
+.sample summary { cursor: pointer; color: var(--brand); font-weight: 600; padding: .5rem 0; }
+caption { text-align: left; font-weight: 600; padding-bottom: .4rem; }

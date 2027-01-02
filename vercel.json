@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/about", "destination": "/about.html" },
+    { "source": "/430-syllabus", "destination": "/430-syllabus.html" },
     { "source": "/430-vs-260", "destination": "/430-vs-260.html" },
     { "source": "/((?!api/|.*\\.[a-z0-9]+$).*)", "destination": "/index.html" }
   ]

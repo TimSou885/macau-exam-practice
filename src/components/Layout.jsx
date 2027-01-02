@@ -137,7 +137,10 @@ export default function Layout() {
       {!immersive && (
         <>
           <footer className="muted border-t border-stone-200 px-4 py-6 text-center text-xs leading-6 dark:border-stone-800 sm:text-sm">
-            <p className="flex justify-center gap-4">
+            <p className="flex flex-wrap justify-center gap-x-4">
+              <a href="/430-syllabus" className="link">
+                430 考試範圍
+              </a>
               <a href="/about" className="link">
                 關於本站
               </a>

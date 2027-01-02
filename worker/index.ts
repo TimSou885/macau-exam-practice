@@ -243,7 +243,7 @@ async function handleApi(request: Request, env: Env, ctx?: ExecutionContext): Pr
   return jsonResponse({ error: 'Not found' }, 404)
 }
 
-const STATIC_PAGE = /^\/(about|430-vs-260)(\.html|\/)?$/
+const STATIC_PAGE = /^\/(about|430-vs-260|430-syllabus)(\.html|\/)?$/
 
 async function serveStatic(request: Request, env: Env): Promise<Response> {
   const assets = getAssetsFetcher(env)

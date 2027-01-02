@@ -9,6 +9,7 @@ Regression map for **macau430.com** SEO metadata only (no UI/content assertions)
 | `/` | `https://macau430.com/` | index, follow | yes |
 | `/about` | `https://macau430.com/about` | (static `about.html`) | yes |
 | `/430-vs-260` | `https://macau430.com/430-vs-260` | (static `430-vs-260.html`) | yes |
+| `/430-syllabus` | `https://macau430.com/430-syllabus` | (static `430-syllabus.html`) | yes |
 | `/exam` | `https://macau430.com/exam` | index, follow | yes |
 | `/practice/430` | `https://macau430.com/practice/430` | index, follow | yes |
 | `/practice/260` | `https://macau430.com/practice/260` | index, follow | yes |

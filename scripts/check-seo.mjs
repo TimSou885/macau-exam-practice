@@ -16,6 +16,7 @@ const expectedSitemap = [
   `${origin}/`,
   `${origin}/about`,
   `${origin}/430-vs-260`,
+  `${origin}/430-syllabus`,
   ...publicPaths.filter((p) => p !== '/').map((p) => `${origin}${p}`),
 ].sort()
 

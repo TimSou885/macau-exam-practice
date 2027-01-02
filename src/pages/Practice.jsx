@@ -176,6 +176,11 @@ export default function Practice() {
             )}
           </div>
           <p className="muted text-xs">系統會優先抽出你未做過的題目。</p>
+          {examType === '430' && (
+            <a href="/430-syllabus" className="link text-sm">
+              430 考試範圍與題型
+            </a>
+          )}
         </aside>
       </div>
       <div data-cta-spacer className="h-16 md:hidden" aria-hidden="true" />
