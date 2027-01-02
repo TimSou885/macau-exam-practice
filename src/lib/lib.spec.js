@@ -86,10 +86,10 @@ describe('session', () => {
   })
   it('keeps bodies only for recent results', () => {
     let list = []
-    for (let i = 0; i < 5; i++) list = pushResult(list, { ...finishSession(make('practice', 6), now), id: String(i) })
+    for (let i = 0; i < 12; i++) list = pushResult(list, { ...finishSession(make('practice', 6), now), id: String(i) })
     expect(list[0].questions).toHaveLength(6)
-    expect(list[4].questions).toHaveLength(0)
-    expect(list[4].answered).toBe(6)
+    expect(list[11].questions).toHaveLength(0)
+    expect(list[11].answered).toBe(6)
   })
   it('clamps round size', () => {
     expect(clampCount('9999')).toBe(200)

@@ -65,9 +65,11 @@ export function finishSession(s, now) {
   return { ...s, ...t, total, byCategory, outcome, finishedAt: now }
 }
 
-/** Newest first. Only the latest few keep full question bodies to bound storage. */
+export const RECENT_RESULTS = 10
+
+/** Newest first. Results older than the recent list drop their question bodies to bound storage. */
 export function pushResult(results, result) {
   return [result, ...results.filter((r) => r.id !== result.id)]
     .slice(0, 30)
-    .map((r, i) => (i < 3 ? r : { ...r, questions: [], answers: {} }))
+    .map((r, i) => (i < RECENT_RESULTS ? r : { ...r, questions: [], answers: {} }))
 }

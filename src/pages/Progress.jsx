@@ -5,7 +5,7 @@ import { EXAM_LIST, EXAM_TYPES } from '../data'
 import { useCatalog } from '../hooks/useLoad'
 import { formatDay, formatDuration, weekday } from '../lib/format'
 import { dayKey, lastDays, percent, streak } from '../lib/progress'
-import { MODES, sessionLabel } from '../lib/session'
+import { MODES, RECENT_RESULTS, sessionLabel } from '../lib/session'
 import { exportBackup, importBackup, resetProgress, updateSettings, useStore } from '../lib/store'
 
 const THEMES = [
@@ -151,7 +151,7 @@ export default function Progress() {
         <section className="card">
           <h2 className="h2 mb-2">最近紀錄</h2>
           <ul className="divide-y divide-stone-200 dark:divide-stone-800">
-            {results.slice(0, 10).map((r) => (
+            {results.slice(0, RECENT_RESULTS).map((r) => (
               <li key={r.id}>
                 <Link to={`${MODES[r.mode].resultPath}?id=${r.id}`} className="flex items-center justify-between gap-3 py-3 hover:opacity-80">
                   <span>

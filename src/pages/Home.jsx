@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import ExamCards from '../components/ExamCards'
 import Icon from '../components/Icon'
 import { Bar, Stat } from '../components/ui'
-import { CHALLENGE_LIVES, EXAM_TYPES, OFFICIAL_URL } from '../data'
+import { CHALLENGE_LIVES, EXAM_TYPES, MAX_ROUND, OFFICIAL_URL } from '../data'
 import { FAQ } from '../data/faq'
 import { dayKey, dueIds, percent, streak } from '../lib/progress'
 import { sessionLabel, tally } from '../lib/session'
@@ -61,7 +61,7 @@ export default function Home() {
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
               {due > 0 && (
                 <Link to="/review/session" className="btn-primary">
-                  複習今日 {due} 題
+                  複習今日 {Math.min(due, MAX_ROUND)} 題
                 </Link>
               )}
               <Link to={`/quiz/${exam.id}?category=all&count=${settings.count}`} className={due > 0 ? 'btn-secondary' : 'btn-primary'}>

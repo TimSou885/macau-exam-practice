@@ -164,6 +164,7 @@ function Runner({ session, onLeave }) {
   const [error, setError] = useState(null)
   const [dialog, setDialog] = useState(null)
   const busyRef = useRef(false)
+  const revealRef = useRef(false)
 
   const mode = MODES[session.mode]
   const { questions, index, answers } = session
@@ -172,6 +173,14 @@ function Runner({ session, onLeave }) {
   const t = tally(session)
   const over = isOver(session)
   const failed = mode.lives && t.wrong >= mode.lives
+
+  useEffect(() => {
+    if (!answer || !revealRef.current) return
+    revealRef.current = false
+    const box = document.querySelector('article [aria-live]').getBoundingClientRect()
+    const hidden = box.bottom - (window.innerHeight - 96)
+    if (hidden > 0) window.scrollBy({ top: Math.min(hidden, box.top - 80), behavior: 'smooth' })
+  }, [answer])
 
   const go = (i) => {
     setSelected(null)
@@ -193,8 +202,8 @@ function Runner({ session, onLeave }) {
     setError(null)
     try {
       const r = await verifyAnswer(current.id, key)
+      revealRef.current = true
       recordAnswer(session.id, current, { ...r, selectedKey: key }, elapsed())
-      requestAnimationFrame(() => document.querySelector('article [aria-live]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
     } catch (err) {
       setError(err)
     } finally {

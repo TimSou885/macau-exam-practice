@@ -97,7 +97,7 @@ export default function QuestionCard({ question, selectedKey, answer, onSelect, 
         })}
       </div>
 
-      <div aria-live="polite" className="scroll-mb-28">
+      <div aria-live="polite">
         {answer && (
           <div
             className={`mt-5 rounded-xl border-l-4 p-4 ${

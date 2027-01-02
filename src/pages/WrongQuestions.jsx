@@ -7,7 +7,7 @@ import ReviewItem from '../components/ReviewItem'
 import ReviewTabs from '../components/ReviewTabs'
 import SprintPackIntentCard from '../components/SprintPackIntentCard'
 import { Confirm, Empty, PageHeader } from '../components/ui'
-import { EXAM_TYPES, categoryName } from '../data'
+import { EXAM_TYPES, MAX_ROUND, categoryName } from '../data'
 import { useLoad } from '../hooks/useLoad'
 import { cacheAnswer, forgetQuestions, getState, removeWrong, toggleBookmark, useStore } from '../lib/store'
 
@@ -106,7 +106,7 @@ function Book({ saved, category, onCategory }) {
         </div>
         {list.length > 0 && (
           <Link to={`/wrong/quiz?${quiz}`} className="btn-primary w-full sm:w-auto">
-            重練 {list.length} 題
+            重練 {Math.min(list.length, MAX_ROUND)} 題
           </Link>
         )}
       </div>
