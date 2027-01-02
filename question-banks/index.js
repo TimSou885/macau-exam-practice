@@ -16,6 +16,17 @@ import * as math from './generated/math.js'
 import * as chart from './generated/chart.js'
 import * as logic from './generated/logic.js'
 import * as reading from './generated/reading.js'
+import { fixedBank } from './lib/build.js'
+import lawMore from './generated/law-more.js'
+import adminMore from './generated/admin-more.js'
+import logic430 from './generated/logic-more-430.js'
+import logic260 from './generated/logic-more-260.js'
+
+const extraLaw = (topic, start) =>
+  fixedBank({ examType: '430', category: 'law', topics: { [topic]: lawMore[topic] } }).map((q, i) => ({
+    ...q,
+    id: `law-${topic}-extra-${start + i}`,
+  }))
 
 const generated = [math, chart, logic, reading]
 
@@ -31,9 +42,10 @@ const groups = [
     ...questionsCareerExtra430,
     ...questionsContractExtra430,
     ...questionsPerfExtra430,
+    ...extraLaw('constitution', 101),
   ]],
-  [['430'], [...questionsSecurityExtra, ...questions430Past, ...generated.flatMap((b) => b.questions430)]],
-  [['260'], [...questions260Past, ...generated.flatMap((b) => b.questions260)]],
+  [['430'], [...questionsSecurityExtra, ...extraLaw('security', 101), ...questions430Past, ...generated.flatMap((b) => b.questions430), ...fixedBank({ examType: '430', category: 'logic', topics: logic430 })]],
+  [['260'], [...questions260Past, ...generated.flatMap((b) => b.questions260), ...fixedBank({ examType: '260', category: 'chart', topics: adminMore }), ...fixedBank({ examType: '260', category: 'logic', topics: logic260 })]],
 ]
 
 export function getAllQuestionsForSeed() {

@@ -27,3 +27,4 @@ ts	phase	decision	why	evidence	result
 2027-01-02T18:06:44Z	round5	blind-solved the remaining 1281 generated items and 180 law extras	the first blind batch found errors that keyed review missed	.audit/blind-solve.md	1459/1461 agreed; fixed 3 items with ambiguous distractors
 2027-01-02T18:06:44Z	round5	added /430-syllabus and retitled the practice pages	Search Console shows demand for 澳門430考試, 考試範圍 and 考試題目	public/430-syllabus.html	tests green
 2027-01-02T18:08:19Z	round6	added anonymous error reports, notes, wrong-book search, past-paper filter, daily goal and countdown	users need a way to flag bad questions; the next 430 exam is weeks away	migrations/0003_question_reports.sql, scripts/e2e.mjs	10 e2e flows pass; needs db:migrate:remote
+2027-01-02T18:09:51Z	round7	added 70 constitution and security items, 96 verbal logic items, 56 admin items	these were the thinnest parts of the syllabus	question-banks/generated/*-more*.js	222/222 blind agreement; bank now 2825
