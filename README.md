@@ -14,7 +14,7 @@ macau430.com 是澳門公職 **430 統考**（學士學位學歷程度綜合能�
 
 ## 技術
 
-React 18、Vite、React Router 6、Tailwind CSS、Cloudflare Workers 與 D1。
+React 18、Vite、React Router 7、Tailwind CSS、Cloudflare Workers 與 D1。
 
 ## 開發
 

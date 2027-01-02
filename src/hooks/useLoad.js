@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fetchCatalog } from '../api/questions'
-import { forgetQuestions, getState } from '../lib/store'
+import { forgetQuestions, getState, pruneAnswers } from '../lib/store'
 
 /** Runs `load` whenever `key` changes. */
 export function useLoad(key, load) {
@@ -31,6 +31,7 @@ async function loadCatalog() {
     const s = getState()
     const used = new Set([...s.wrongAnswers, ...s.bookmarks, ...Object.keys(s.reviewSchedule)])
     forgetQuestions([...used].filter((id) => !known.has(id)))
+    pruneAnswers()
   }
   return catalog
 }

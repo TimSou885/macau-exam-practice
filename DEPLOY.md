@@ -27,7 +27,7 @@ npm run db:migrate:remote
 npm run db:seed:remote
 ```
 
-若你修改了 `question-banks/` 內的題目，先重新產生 SQL。`npm run deploy` 不會更新題庫：
+若你修改了 `question-banks/` 內的題目，先重新產生 SQL。`npm run deploy` 不會更新題庫，發現 D1 與題庫不一致時會停止：
 
 ```bash
 npm run seed:generate

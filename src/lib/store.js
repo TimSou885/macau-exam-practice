@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
-import { STORAGE_KEYS } from '../data/examMeta.js'
+import { EXAM_TYPES, ROUND_SIZES, STORAGE_KEYS } from '../data/examMeta.js'
 import { EMPTY_STATS, applyAnswer } from './progress.js'
-import { finishSession, pushResult } from './session.js'
+import { MODES, finishSession, pushResult } from './session.js'
 
 const DEFAULT_SETTINGS = { theme: 'system', examType: '430', count: 20, instant: false, autoRemove: true, shortcuts: true }
 
@@ -9,17 +9,29 @@ const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
 const idList = (v) => (Array.isArray(v) ? [...new Set(v.filter((id) => typeof id === 'string'))] : [])
 const objectOr = (fallback) => (v) => (isObject(v) ? v : fallback)
 
+const isRound = (v) => isObject(v) && Object.hasOwn(MODES, v.mode) && Array.isArray(v.questions) && isObject(v.answers)
+
 const PARSERS = {
   wrongAnswers: idList,
   bookmarks: idList,
   reviewSchedule: (v) =>
     isObject(v) ? Object.fromEntries(Object.entries(v).filter(([, e]) => isObject(e) && Number.isFinite(e.nextReviewAt))) : {},
-  stats: (v) => (isObject(v) && Number.isFinite(v.totalAnswered) ? { ...EMPTY_STATS, ...v } : EMPTY_STATS),
-  settings: (v) => ({ ...DEFAULT_SETTINGS, ...(isObject(v) ? v : {}) }),
+  stats: (v) => {
+    if (!isObject(v) || !Number.isFinite(v.totalAnswered)) return EMPTY_STATS
+    const s = { ...EMPTY_STATS, ...v }
+    for (const k of ['byExam', 'byCategory', 'days']) if (!isObject(s[k])) s[k] = {}
+    return s
+  },
+  settings: (v) => {
+    const s = { ...DEFAULT_SETTINGS, ...(isObject(v) ? v : {}) }
+    if (!Object.hasOwn(EXAM_TYPES, s.examType)) s.examType = DEFAULT_SETTINGS.examType
+    if (!ROUND_SIZES.includes(s.count)) s.count = DEFAULT_SETTINGS.count
+    return s
+  },
   history: objectOr({}),
   answers: objectOr({}),
-  session: (v) => (isObject(v) && Array.isArray(v.questions) && v.questions.length ? v : null),
-  results: (v) => (Array.isArray(v) ? v.filter(isObject) : []),
+  session: (v) => (isRound(v) && v.questions[v.index] ? v : null),
+  results: (v) => (Array.isArray(v) ? v.filter((r) => isRound(r) && isObject(r.byCategory) && r.answered > 0) : []),
 }
 const NAMES = Object.keys(PARSERS)
 
@@ -31,21 +43,32 @@ function read(name) {
   }
 }
 
+let state = { ...Object.fromEntries(NAMES.map((n) => [n, read(n)])), saveFailed: false }
+
 function write(name, value) {
   try {
     localStorage.setItem(STORAGE_KEYS[name], JSON.stringify(value))
-  } catch (e) {
-    console.warn('localStorage save failed', e)
+    return true
+  } catch {
+    return false
   }
 }
-
-let state = Object.fromEntries(NAMES.map((n) => [n, read(n)]))
 const listeners = new Set()
 const emit = () => listeners.forEach((l) => l())
 
 function set(patch) {
   state = { ...state, ...patch }
-  for (const [name, value] of Object.entries(patch)) write(name, value)
+  let ok = true
+  for (const [name, value] of Object.entries(patch)) {
+    if (write(name, value)) continue
+    // Out of space: give up cached detail before losing the answer itself.
+    const lean = { answers: {}, results: state.results.map((r, i) => (i ? { ...r, questions: [], answers: {} } : r)) }
+    state = { ...state, ...lean }
+    write('answers', lean.answers)
+    write('results', lean.results)
+    ok = write(name, state[name]) && ok
+  }
+  state = { ...state, saveFailed: !ok }
   emit()
 }
 
@@ -128,6 +151,13 @@ export function removeFromList(field, id) {
     list.splice(at, 0, id)
     set({ [field]: list })
   }
+}
+
+/** Drops cached answers for questions that are no longer saved anywhere. */
+export function pruneAnswers() {
+  const keep = new Set([...state.wrongAnswers, ...state.bookmarks, ...Object.keys(state.reviewSchedule)])
+  const stale = Object.keys(state.answers).filter((id) => !keep.has(id))
+  if (stale.length) set({ answers: omit(state.answers, stale) })
 }
 
 export function clearSchedule() {

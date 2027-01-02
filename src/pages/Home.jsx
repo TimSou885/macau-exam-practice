@@ -26,7 +26,7 @@ export default function Home() {
   const { session, stats, reviewSchedule, wrongAnswers, settings } = useStore((s) => s)
   const now = Date.now()
   const due = dueIds(reviewSchedule, now).length
-  const exam = EXAM_TYPES[settings.examType] ?? EXAM_TYPES[430]
+  const exam = EXAM_TYPES[settings.examType]
   const returning = stats.totalAnswered > 0
   const resumed = session && tally(session).answered
 

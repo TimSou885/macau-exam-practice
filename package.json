@@ -9,7 +9,7 @@
     "build": "vite build",
     "build:supabase": "vite build --mode supabase",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "node scripts/check-remote-bank.mjs && npm run build && wrangler deploy",
     "seed:generate": "node scripts/check-bank.mjs && node scripts/generate-seed-sql.mjs",
     "db:migrate:local": "wrangler d1 migrations apply macau-exam-practice --local",
     "db:seed:local": "wrangler d1 execute macau-exam-practice --local --file=scripts/seed.sql",
@@ -29,7 +29,7 @@
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.6.0",

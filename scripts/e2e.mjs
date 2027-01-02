@@ -1,8 +1,8 @@
 // End-to-end check against a running `npm run dev:worker` with the seeded local D1.
-// Usage: npm run test:e2e   (E2E_BASE, E2E_SHOTS optional)
+// Usage: npm run test:e2e   (E2E_BASE, E2E_SHOTS, E2E_BROWSER=chromium|firefox|webkit optional)
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
-import { chromium } from 'playwright'
+import * as playwright from 'playwright'
 import { getAllQuestionsForSeed } from '../question-banks/index.js'
 
 const BASE = process.env.E2E_BASE ?? 'http://127.0.0.1:8787'
@@ -10,7 +10,7 @@ const SHOTS = process.env.E2E_SHOTS
 if (SHOTS) mkdirSync(SHOTS, { recursive: true })
 const bank = new Map(getAllQuestionsForSeed().map((q) => [q.id, q]))
 
-const browser = await chromium.launch()
+const browser = await playwright[process.env.E2E_BROWSER ?? 'chromium'].launch()
 const errors = []
 let failures = 0
 
@@ -185,7 +185,13 @@ await test('large and legacy wrong books load', async () => {
 })
 
 await test('empty, missing and error states', async () => {
-  const page = await open(undefined, { 'macau-exam-wrong': { broken: true }, 'macau-exam-stats': 'x' })
+  const page = await open(undefined, {
+    'macau-exam-wrong': { broken: true },
+    'macau-exam-stats': 'x',
+    'macau-exam-settings': { examType: '999', count: -1 },
+    'macau-exam-session': { questions: [{}] },
+    'macau-exam-results': [{ id: 1 }],
+  })
   for (const [path, text] of [
     ['/review/session', '今天沒有待複習的題目'],
     ['/wrong/quiz', '目前沒有錯題'],

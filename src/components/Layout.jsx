@@ -77,6 +77,7 @@ export default function Layout() {
   const { pathname } = useLocation()
   const due = useStore((s) => dueIds(s.reviewSchedule, Date.now()).length)
   const immersive = isImmersive(pathname)
+  const saveFailed = useStore((s) => s.saveFailed)
   useTheme()
   const mainRef = useRef(null)
   const prevPath = useRef(pathname)
@@ -125,6 +126,11 @@ export default function Layout() {
       </header>
 
       <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 sm:px-6 sm:py-8">
+        {saveFailed && (
+          <p role="alert" className="mb-4 rounded-xl bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            瀏覽器無法儲存資料，關閉頁面後這次的紀錄會消失。請檢查是否使用私密瀏覽或儲存空間已滿。
+          </p>
+        )}
         <Outlet />
       </main>
 

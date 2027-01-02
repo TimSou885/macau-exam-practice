@@ -89,7 +89,7 @@ export default function Progress() {
   const now = Date.now()
   const week = lastDays(stats.days, now)
   const peak = Math.max(...week.map((d) => d.count), 1)
-  const exam = EXAM_TYPES[settings.examType] ?? EXAM_TYPES[430]
+  const exam = EXAM_TYPES[settings.examType]
 
   return (
     <div className="space-y-6">

@@ -1,22 +1,29 @@
 const API_BASE = import.meta.env.VITE_API_BASE ?? ''
 const CHUNK = 200
+const TIMEOUT_MS = 15000
 
 async function request(path, body) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
   let response
+  let data
   try {
-    response = await fetch(
-      `${API_BASE}${path}`,
-      body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
-    )
-  } catch {
-    throw new Error('網絡連線失敗，請檢查網絡後再試。')
+    response = await fetch(`${API_BASE}${path}`, {
+      signal: controller.signal,
+      ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    })
+    if (response.ok) data = await response.json()
+  } catch (err) {
+    throw new Error(err.name === 'AbortError' ? '連線逾時，請稍後再試。' : '網絡連線失敗，請檢查網絡後再試。')
+  } finally {
+    clearTimeout(timer)
   }
   if (!response.ok) {
     const error = new Error(response.status === 404 ? '這道題目已從題庫移除。' : '伺服器暫時未能回應，請稍後再試。')
     error.status = response.status
     throw error
   }
-  return response.json()
+  return data
 }
 
 let catalogPromise = null
