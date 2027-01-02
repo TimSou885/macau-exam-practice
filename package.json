@@ -10,7 +10,7 @@
     "build:supabase": "vite build --mode supabase",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
-    "seed:generate": "node scripts/generate-seed-sql.mjs",
+    "seed:generate": "node scripts/check-bank.mjs && node scripts/generate-seed-sql.mjs",
     "db:migrate:local": "wrangler d1 migrations apply macau-exam-practice --local",
     "db:seed:local": "wrangler d1 execute macau-exam-practice --local --file=scripts/seed.sql",
     "db:setup:local": "npm run db:migrate:local && npm run db:seed:local",
@@ -20,7 +20,11 @@
     "check:seo": "node scripts/check-seo.mjs",
     "test:seo": "node scripts/gen-shell-fixture.mjs && vitest run worker/seo-rewrite.spec.ts worker/about-seo.spec.ts",
     "test:intent": "vitest run worker/intent.spec.ts",
-    "smoke:hydrated-head": "node scripts/hydrated-head-smoke.mjs"
+    "smoke:hydrated-head": "node scripts/hydrated-head-smoke.mjs",
+    "check:bank": "node scripts/check-bank.mjs",
+    "test:unit": "vitest run -c vitest.unit.config.js",
+    "test": "npm run check:routes && npm run check:seo && npm run check:bank && tsc --noEmit && npm run test:unit && node scripts/gen-shell-fixture.mjs && vitest run",
+    "test:e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

@@ -1,109 +1,154 @@
-import { Link } from 'react-router-dom'
-import { useWrongAnswers, useReviewSchedule } from '../hooks/useStorage'
-import { useQuestionsByIdsWithAnswers } from '../hooks/useQuestions'
-import QuestionCard from '../components/QuestionCard'
-import LoadingBlock from '../components/LoadingBlock'
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { fetchQuestionsByIds, verifyAnswer } from '../api/questions'
 import LoadError from '../components/LoadError'
+import LoadingBlock from '../components/LoadingBlock'
+import ReviewItem from '../components/ReviewItem'
+import ReviewTabs from '../components/ReviewTabs'
 import SprintPackIntentCard from '../components/SprintPackIntentCard'
+import { Confirm, Empty, PageHeader } from '../components/ui'
+import { EXAM_TYPES, categoryName } from '../data'
+import { useLoad } from '../hooks/useLoad'
+import { cacheAnswer, forgetQuestions, getState, removeWrong, toggleBookmark, useStore } from '../lib/store'
+
+const PAGE = 10
 
 export default function WrongQuestions() {
-  const { wrongIds, removeWrong, clearWrong } = useWrongAnswers()
-  const { removeFromReview, clearReview } = useReviewSchedule()
+  const [params, setParams] = useSearchParams()
+  const saved = params.get('tab') === 'saved'
+  return (
+    <div className="space-y-6">
+      <PageHeader title={saved ? '收藏' : '錯題本'}>
+        {saved ? '你標記過的題目，隨時重溫。' : '答錯的題目會自動收進這裏。'}
+      </PageHeader>
+      <ReviewTabs />
+      <Book key={saved ? 'saved' : 'wrong'} saved={saved} category={params.get('category') || 'all'} onCategory={(c) => {
+        const next = new URLSearchParams(params)
+        if (c === 'all') next.delete('category')
+        else next.set('category', c)
+        setParams(next, { replace: true })
+      }} />
+      {!saved && <SprintPackIntentCard />}
+    </div>
+  )
+}
 
-  const { questions: wrongList, loading, error } = useQuestionsByIdsWithAnswers(wrongIds)
+function Book({ saved, category, onCategory }) {
+  const field = saved ? 'bookmarks' : 'wrongAnswers'
+  const ids = useStore((s) => s[field])
+  const answers = useStore((s) => s.answers)
+  const autoRemove = useStore((s) => s.settings.autoRemove)
+  const [limit, setLimit] = useState(PAGE)
+  const [confirm, setConfirm] = useState(false)
+  const [failed, setFailed] = useState({})
 
-  if (wrongIds.length === 0) {
-    return (
-      <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">
-          錯題本
-        </h1>
-        <div className="rounded-xl border border-stone-200 bg-stone-50/50 p-8 text-center dark:border-stone-700 dark:bg-stone-800/30">
-          <p className="text-stone-600 dark:text-stone-400">
-            目前沒有錯題紀錄。完成練習後答錯的題目會自動加入這裡。
-          </p>
-          <Link
-            to="/exam"
-            className="mt-4 inline-block text-primary-600 dark:text-primary-400 font-medium"
-          >
-            去練習 →
-          </Link>
-        </div>
-        <SprintPackIntentCard />
-      </div>
+  const { data, error, loading, retry } = useLoad(field, async () => {
+    const wanted = [...getState()[field]].reverse()
+    const list = await fetchQuestionsByIds(wanted, getState().settings.examType)
+    const found = new Set(list.map((q) => q.id))
+    forgetQuestions(wanted.filter((id) => !found.has(id)))
+    return list
+  })
+
+  if (!ids.length) {
+    return saved ? (
+      <Empty icon="bookmark" title="還沒有收藏題目" to="/exam" cta="去練習">
+        作答時按題目右上角的書籤，就能把題目留在這裏。
+      </Empty>
+    ) : (
+      <Empty icon="check" title="錯題本是空的" to="/exam" cta="去練習">
+        完成練習後，答錯的題目會自動加入這裏。
+      </Empty>
+    )
+  }
+  if (loading) return <LoadingBlock />
+  if (error) return <LoadError message={error.message} onRetry={retry} />
+
+  const present = new Set(ids)
+  const all = data.filter((q) => present.has(q.id))
+  const list = category === 'all' ? all : all.filter((q) => q.category === category)
+  const examType = getState().settings.examType
+  const counts = EXAM_TYPES[examType].categories
+    .map((c) => ({ ...c, n: all.filter((q) => q.category === c.id).length }))
+    .filter((c) => c.n > 0)
+
+  const reveal = (q) => {
+    if (getState().answers[q.id]) return
+    setFailed((f) => ({ ...f, [q.id]: false }))
+    verifyAnswer(q.id, q.options[0].key).then(
+      (r) => cacheAnswer(q.id, r),
+      () => setFailed((f) => ({ ...f, [q.id]: true })),
     )
   }
 
-  if (loading) return <LoadingBlock />
-  if (error) return <LoadError message={error.message} />
+  const quiz = new URLSearchParams()
+  if (saved) quiz.set('from', 'saved')
+  if (category !== 'all') quiz.set('category', category)
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">
-          錯題本
-        </h1>
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
-          <Link
-            to="/wrong/quiz"
-            className="rounded-lg bg-primary-600 px-4 py-2.5 min-h-[44px] inline-flex items-center text-sm font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-primary-500 dark:hover:bg-primary-600"
-          >
-            答題複習（{wrongList.length} 題）
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              if (
-                window.confirm(
-                  '確定要清空錯題本嗎？複習排程也會一併清除，此操作無法復原。'
-                )
-              ) {
-                clearWrong()
-                clearReview()
-              }
-            }}
-            className="rounded-lg border border-stone-300 px-4 py-2.5 min-h-[44px] text-sm font-medium text-stone-700 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-stone-600 dark:text-stone-300 dark:hover:bg-stone-700"
-          >
-            清空錯題本
-          </button>
-          <Link
-            to="/exam"
-            className="rounded-lg border border-stone-300 px-4 py-2.5 min-h-[44px] inline-flex items-center text-sm font-medium text-stone-700 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-stone-600 dark:text-stone-300 dark:hover:bg-stone-700"
-          >
-            去練習
-          </Link>
-        </div>
-      </div>
-
-      <p className="text-stone-600 dark:text-stone-400">
-        共 {wrongList.length} 題。可「答題複習」逐題作答，或瀏覽題目後從錯題本移除已掌握的題目。
-      </p>
-
-      <SprintPackIntentCard />
-
-      <ul className="space-y-8">
-        {wrongList.map((q) => (
-          <li key={q.id} className="relative">
-            <QuestionCard
-              question={q}
-              selectedKey={q.correctKey}
-              showResult={true}
-              disabled={true}
-              onSelect={() => {}}
-            />
+          {[{ id: 'all', name: '全部', n: all.length }, ...counts].map((c) => (
             <button
+              key={c.id}
               type="button"
+              className="chip"
+              aria-pressed={category === c.id}
               onClick={() => {
-                removeWrong(q.id)
-                removeFromReview(q.id)
+                onCategory(c.id)
+                setLimit(PAGE)
               }}
-              className="mt-3 rounded-lg border border-stone-300 px-3 py-1.5 text-sm text-stone-600 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-stone-600 dark:text-stone-400 dark:hover:bg-stone-700"
             >
-              從錯題本移除
+              {c.name} <span className="tabular-nums opacity-80">{c.n}</span>
             </button>
-          </li>
+          ))}
+        </div>
+        {list.length > 0 && (
+          <Link to={`/wrong/quiz?${quiz}`} className="btn-primary w-full sm:w-auto">
+            重練 {list.length} 題
+          </Link>
+        )}
+      </div>
+      {!saved && autoRemove && <p className="muted text-sm">重練時答對的題目會自動移出錯題本，但仍會按間隔複習排程再出現。可在「進度」頁更改。</p>}
+      {list.length === 0 && <p className="card muted text-center">{categoryName(category, examType)}沒有題目。</p>}
+      <ul className="space-y-2">
+        {list.slice(0, limit).map((q) => (
+          <ReviewItem key={q.id} question={q} answer={answers[q.id]} selectedKey={answers[q.id]?.selectedKey} onOpen={() => reveal(q)}>
+            {!answers[q.id] && (
+              <p className="muted px-4 pb-2 text-sm">
+                {failed[q.id] ? (
+                  <button type="button" className="link" onClick={() => reveal(q)}>
+                    答案載入失敗，按此重試
+                  </button>
+                ) : (
+                  '載入答案中…'
+                )}
+              </p>
+            )}
+            <div className="flex justify-end px-2 pb-1">
+              <button type="button" className="btn-ghost" onClick={() => (saved ? toggleBookmark(q.id) : removeWrong([q.id]))}>
+                {saved ? '取消收藏' : '已掌握，移出錯題本'}
+              </button>
+            </div>
+          </ReviewItem>
         ))}
       </ul>
-    </div>
+      {list.length > limit && (
+        <button type="button" className="btn-secondary w-full" onClick={() => setLimit(limit + PAGE)}>
+          顯示更多（尚餘 {list.length - limit} 題）
+        </button>
+      )}
+      {!saved && (
+        <div className="text-center">
+          <button type="button" className="btn-ghost text-red-700 dark:text-red-400" onClick={() => setConfirm(true)}>
+            清空錯題本
+          </button>
+        </div>
+      )}
+      <Confirm open={confirm} title="清空錯題本？" confirmLabel="清空" onConfirm={() => removeWrong(ids)} onClose={() => setConfirm(false)}>
+        這 {ids.length} 道錯題和它們的複習排程會一併刪除，無法復原。
+      </Confirm>
+    </>
   )
 }

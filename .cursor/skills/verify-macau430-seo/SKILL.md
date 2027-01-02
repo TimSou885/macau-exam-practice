@@ -8,6 +8,7 @@ Regression map for **macau430.com** SEO metadata only (no UI/content assertions)
 |------|-----------|-------------------|------------|
 | `/` | `https://macau430.com/` | index, follow | yes |
 | `/about` | `https://macau430.com/about` | (static `about.html`) | yes |
+| `/430-vs-260` | `https://macau430.com/430-vs-260` | (static `430-vs-260.html`) | yes |
 | `/exam` | `https://macau430.com/exam` | index, follow | yes |
 | `/practice/430` | `https://macau430.com/practice/430` | index, follow | yes |
 | `/practice/260` | `https://macau430.com/practice/260` | index, follow | yes |
@@ -19,7 +20,7 @@ Regression map for **macau430.com** SEO metadata only (no UI/content assertions)
 |---------|--------|-----------|
 | `/quiz/:examType` (+ optional `?category=`) | noindex, follow | removed |
 | `/result`, `/wrong`, `/wrong/quiz`, `/review`, `/review/session` | noindex, follow | removed |
-| `/challenge/result`, `/challenge/:examType` | noindex, follow | removed |
+| `/challenge/result`, `/challenge/:examType`, `/progress` | noindex, follow | removed |
 | Unknown paths | noindex, follow | removed; HTTP 404 |
 
 Category query variants on `/practice/*` keep canonical without query string (duplicate URL variants, not separate landing pages).
@@ -35,7 +36,7 @@ Category query variants on `/practice/*` keep canonical without query string (du
 | Script `data-seo` | Routes | Notes |
 |-------------------|--------|-------|
 | `site` | all shells | WebSite + WebApplication (site origin URLs — not page URL) |
-| `homepage-faq` | `/` only | FAQPage; removed on other routes (content not on those pages) |
+| `homepage-faq` | `/` only | FAQPage; must equal `src/data/faq.js` shown on the homepage; removed on other routes |
 
 ## Commands
 

@@ -30,6 +30,7 @@ export const ROUTE_PATTERNS: readonly string[] = [
   '/challenge',
   '/challenge/result',
   '/challenge/:examType',
+  '/progress',
 ]
 
 const EXAM_TYPES = new Set(['430', '260'])
@@ -45,7 +46,7 @@ export const PUBLIC_ROUTES: Record<string, PublicMeta> = {
   '/exam': {
     title: `選擇考試：430 / 260 統考練習 | ${BRAND} — macau430.com`,
     description:
-      '選擇澳門公職 430 統考（學士學位程度）或 260 統考（技術員程度）綜合能力評估，按法律、數學、圖表分析、推理邏輯、閱讀理解分類練習。（非官方網站）',
+      '選擇澳門公職 430 統考（學士學位程度）或 260 統考（高中畢業程度）綜合能力評估，按法律、數學、圖表分析、推理邏輯、閱讀理解分類練習。（非官方網站）',
     ogTitle: `選擇考試：430 / 260 統考練習 | ${BRAND}`,
   },
   '/practice/430': {
@@ -55,10 +56,10 @@ export const PUBLIC_ROUTES: Record<string, PublicMeta> = {
     ogTitle: `430 統考練習：學士學位程度綜合能力評估 | ${BRAND}`,
   },
   '/practice/260': {
-    title: `260 統考練習：技術員程度綜合能力評估 | ${BRAND} — macau430.com`,
+    title: `260 統考練習：高中畢業程度綜合能力評估 | ${BRAND} — macau430.com`,
     description:
-      '澳門公職 260 統考（技術員程度綜合能力評估開考）免費線上練習，涵蓋法律、數學、圖表分析、推理邏輯、閱讀理解，並附答案解析。（非官方網站）',
-    ogTitle: `260 統考練習：技術員程度綜合能力評估 | ${BRAND}`,
+      '澳門公職 260 統考（高中畢業學歷程度綜合能力評估開考）免費線上練習，涵蓋法例、語文理解、邏輯推理、數學運算及行政基本技能，並附答案解析。（非官方網站）',
+    ogTitle: `260 統考練習：高中畢業程度綜合能力評估 | ${BRAND}`,
   },
   '/challenge': {
     title: `挑戰模式：430 / 260 統考隨機測驗 | ${BRAND} — macau430.com`,
@@ -94,7 +95,7 @@ export function normalizePath(pathname: string): string {
 
 /** Classify a normalized path: indexable, private (noindex) or unknown (404). */
 export function classifyRoute(path: string): RouteKind | null {
-  if (PUBLIC_ROUTES[path]) return 'public'
+  if (Object.prototype.hasOwnProperty.call(PUBLIC_ROUTES, path)) return 'public'
   return ROUTE_PATTERNS.some((pattern) => matchPattern(pattern, path)) ? 'private' : null
 }
 

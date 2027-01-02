@@ -30,8 +30,8 @@ const CATALOG_CACHE = 'public, max-age=300, s-maxage=3600'
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' https://static.cloudflareinsights.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com data:",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   "img-src 'self' data:",
   "connect-src 'self' https://cloudflareinsights.com",
   "frame-ancestors 'none'",
@@ -243,6 +243,8 @@ async function handleApi(request: Request, env: Env, ctx?: ExecutionContext): Pr
   return jsonResponse({ error: 'Not found' }, 404)
 }
 
+const STATIC_PAGE = /^\/(about|430-vs-260)(\.html|\/)?$/
+
 async function serveStatic(request: Request, env: Env): Promise<Response> {
   const assets = getAssetsFetcher(env)
   if (!assets) {
@@ -266,8 +268,8 @@ async function serveStatic(request: Request, env: Env): Promise<Response> {
   // SPA routes (no file extension, not the static about page) get the index.html
   // shell with per-route canonical / title / robots and a real 404 for unknown paths.
   const lastSegment = url.pathname.split('/').pop() ?? ''
-  const isAboutPath = /^\/about(\.html|\/)?$/.test(url.pathname)
-  if (!lastSegment.includes('.') && !isAboutPath) {
+  const isStaticPage = STATIC_PAGE.test(url.pathname)
+  if (!lastSegment.includes('.') && !isStaticPage) {
     const path = normalizePath(url.pathname)
     const kind = classifyRoute(path)
     if (path !== url.pathname && kind !== null) {
@@ -279,7 +281,7 @@ async function serveStatic(request: Request, env: Env): Promise<Response> {
   const assetResponse = await assets.fetch(request)
   const contentType = assetResponse.headers.get('Content-Type') ?? ''
   // Missing files (or the asset layer's own SPA fallback for them) are real 404s.
-  if (assetResponse.status === 404 || (contentType.includes('text/html') && !isAboutPath)) {
+  if (assetResponse.status === 404 || (contentType.includes('text/html') && !isStaticPage)) {
     return serveShell(assets, request, normalizePath(url.pathname), null)
   }
 

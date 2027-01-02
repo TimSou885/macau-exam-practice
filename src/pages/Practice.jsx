@@ -1,100 +1,174 @@
-import { useParams, Link, useSearchParams } from 'react-router-dom'
-import { EXAM_TYPES } from '../data'
-import { useQuestionCount } from '../hooks/useQuestions'
-import LoadingBlock from '../components/LoadingBlock'
+import { useEffect } from 'react'
+import { Link, useSearchParams, useParams } from 'react-router-dom'
+import Icon from '../components/Icon'
 import LoadError from '../components/LoadError'
+import LoadingBlock from '../components/LoadingBlock'
+import { Bar, PageHeader, Toggle } from '../components/ui'
+import { EXAM_LIST, EXAM_TYPES, LAW_TOPICS, ROUND_SIZES, categoryName } from '../data'
+import { useCatalog } from '../hooks/useLoad'
+import { poolIds, topicOf } from '../lib/pick'
+import { percent } from '../lib/progress'
+import { updateSettings, useStore } from '../lib/store'
+import NotFound from './NotFound'
 
 export default function Practice() {
   const { examType } = useParams()
-  const [searchParams] = useSearchParams()
-  const category = searchParams.get('category') || 'all'
+  const [params, setParams] = useSearchParams()
+  const exam = EXAM_TYPES[examType]
+  const { data: catalogs, error, loading, retry } = useCatalog()
+  const settings = useStore((s) => s.settings)
+  const history = useStore((s) => s.history)
+  const byCategory = useStore((s) => s.stats.byCategory[examType])
 
-  const meta = EXAM_TYPES[examType]
-  const { count, loading, error } = useQuestionCount(examType, category)
+  useEffect(() => {
+    if (exam) updateSettings({ examType })
+  }, [exam, examType])
 
-  if (!meta) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-stone-600 dark:text-stone-400">找不到該考試類型。</p>
-        <Link to="/exam" className="mt-4 inline-block text-primary-600 dark:text-primary-400 underline">
-          返回選擇考試
-        </Link>
-      </div>
-    )
+  if (!exam) return <NotFound />
+  if (loading) return <LoadingBlock />
+  if (error) return <LoadError message={error.message} onRetry={retry} />
+
+  const catalog = catalogs[examType]
+  const requested = params.get('category')
+  const category = exam.categories.some((c) => c.id === requested) ? requested : 'all'
+  const topic = category === 'law' && LAW_TOPICS[params.get('topic')] ? params.get('topic') : null
+  const ids = poolIds(catalog, category, topic)
+  const count = Math.min(settings.count, ids.length)
+  const seen = (list) => list.filter((id) => history[id]).length
+
+  const choose = (c, t) => {
+    const next = {}
+    if (c !== 'all') next.category = c
+    if (t) next.topic = t
+    setParams(next, { replace: true })
   }
 
-  if (loading) return <LoadingBlock />
-  if (error) return <LoadError message={error.message} />
+  const topicCounts = {}
+  for (const id of catalog.law ?? []) topicCounts[topicOf(id)] = (topicCounts[topicOf(id)] ?? 0) + 1
 
-  const questionCount = count ?? 0
+  const query = new URLSearchParams({ category, count })
+  if (topic) query.set('topic', topic)
+
+  const options = [{ id: 'all', name: '全部科目', hint: '各科平均抽題' }, ...exam.categories]
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">
-            {meta.name} 練習
-          </h1>
-          <p className="mt-1 text-stone-600 dark:text-stone-400">
-            {meta.fullName}
-          </p>
+    <div className="space-y-6">
+      <PageHeader
+        title={`${exam.name}練習`}
+        action={
+          <div className="flex gap-1 rounded-xl bg-stone-200/70 p-1 dark:bg-stone-800">
+            {EXAM_LIST.map((e) => (
+              <Link
+                key={e.id}
+                to={`/practice/${e.id}`}
+                aria-current={e.id === examType ? 'page' : undefined}
+                className={`flex min-h-[40px] items-center rounded-lg px-4 text-sm font-semibold ${
+                  e.id === examType ? 'bg-white text-primary-800 shadow-sm dark:bg-stone-950 dark:text-primary-300' : 'text-stone-700 dark:text-stone-300'
+                }`}
+              >
+                {e.id}
+              </Link>
+            ))}
+          </div>
+        }
+      >
+        {exam.fullName}
+      </PageHeader>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+        <div className="space-y-6">
+          <section aria-labelledby="cat-title">
+            <h2 id="cat-title" className="h2 mb-3">
+              科目
+            </h2>
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+              {options.map((c) => {
+                const list = poolIds(catalog, c.id)
+                const done = seen(list)
+                const stat = byCategory?.[c.id]
+                const active = c.id === category
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => choose(c.id)}
+                    className={`rounded-2xl border-2 p-3 text-left sm:p-4 transition ${
+                      active
+                        ? 'border-primary-600 bg-primary-50 dark:border-primary-400 dark:bg-primary-900/30'
+                        : 'border-stone-200 bg-white hover:border-stone-400 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-stone-600'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 sm:gap-3">
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl ${active ? 'bg-primary-600 text-white' : 'bg-stone-100 text-primary-700 dark:bg-stone-800 dark:text-primary-300'}`}>
+                        <Icon name={c.id} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">{c.name}</span>
+                        <span className="muted hidden truncate text-sm sm:block">{c.hint}</span>
+                      </span>
+                    </span>
+                    <span className="mt-3 block" aria-hidden="true">
+                      <Bar value={percent(done, list.length)} />
+                    </span>
+                    <span className="muted mt-1.5 flex flex-wrap justify-between gap-x-2 text-xs tabular-nums">
+                      <span>
+                        已做 {done} / {list.length}
+                      </span>
+                      {stat && <span>正確率 {percent(stat.correct, stat.answered)}%</span>}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+
+          {category === 'law' && (
+            <section aria-labelledby="law-title">
+              <h2 id="law-title" className="h2 mb-3">
+                法例範圍
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="chip" aria-pressed={!topic} onClick={() => choose('law')}>
+                  全部法例
+                </button>
+                {Object.entries(LAW_TOPICS)
+                  .filter(([id]) => topicCounts[id])
+                  .map(([id, name]) => (
+                    <button key={id} type="button" className="chip" aria-pressed={topic === id} onClick={() => choose('law', id)}>
+                      {name} <span className="tabular-nums opacity-80">{topicCounts[id]}</span>
+                    </button>
+                  ))}
+              </div>
+            </section>
+          )}
         </div>
-        <Link
-          to="/exam"
-          className="text-sm font-medium text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
-        >
-          ← 更換考試類型
-        </Link>
+
+        <aside className="card h-fit space-y-5 lg:sticky lg:top-24">
+          <div>
+            <h2 className="h2 mb-3">每輪題數</h2>
+            <div className="grid grid-cols-4 gap-2">
+              {ROUND_SIZES.map((n) => (
+                <button key={n} type="button" className="chip px-0" aria-pressed={settings.count === n} onClick={() => updateSettings({ count: n })}>
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Toggle label="選後即核對" hint="省去按「確認答案」" checked={settings.instant} onChange={(instant) => updateSettings({ instant })} />
+          <div className="fixed inset-x-0 bottom-[calc(var(--bottom-tab-height)+env(safe-area-inset-bottom))] z-20 border-t border-stone-200 bg-white/95 p-3 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95 md:static md:border-0 md:bg-transparent md:p-0 dark:md:bg-transparent md:backdrop-blur-none">
+            {count > 0 ? (
+              <Link to={`/quiz/${examType}?${query}`} className="btn-primary w-full">
+                開始練習 · {topic ? LAW_TOPICS[topic] : categoryName(category, examType)} {count} 題
+              </Link>
+            ) : (
+              <p className="muted text-center">這個範圍暫時沒有題目。</p>
+            )}
+          </div>
+          <p className="muted text-xs">系統會優先抽出你未做過的題目。</p>
+        </aside>
       </div>
-
-      <section>
-        <h2 className="text-sm font-semibold text-stone-700 dark:text-stone-300 mb-3">
-          選擇題目類別
-        </h2>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            to={`/practice/${examType}`}
-            className={`rounded-lg px-4 py-2.5 min-h-[44px] text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 ${
-              category === 'all'
-                ? 'bg-primary-600 text-white dark:bg-primary-500'
-                : 'bg-stone-200 text-stone-700 hover:bg-stone-300 dark:bg-stone-700 dark:text-stone-300 dark:hover:bg-stone-600'
-            }`}
-          >
-            全部
-          </Link>
-          {meta.categories.map((cat) => (
-            <Link
-              key={cat.id}
-              to={`/practice/${examType}?category=${cat.id}`}
-              className={`rounded-lg px-4 py-2.5 min-h-[44px] text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 ${
-                category === cat.id
-                  ? 'bg-primary-600 text-white dark:bg-primary-500'
-                  : 'bg-stone-200 text-stone-700 hover:bg-stone-300 dark:bg-stone-700 dark:text-stone-300 dark:hover:bg-stone-600'
-              }`}
-            >
-              {cat.name}
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="rounded-xl border border-stone-200 bg-white p-6 dark:border-stone-700 dark:bg-stone-800/50">
-        <p className="text-stone-600 dark:text-stone-400">
-          本類別共 <strong className="text-stone-900 dark:text-stone-100">{questionCount}</strong> 題。
-        </p>
-        {questionCount === 0 ? (
-          <p className="mt-4 text-stone-500 dark:text-stone-400">
-            暫無該類別題目，可選擇「全部」或其他類別練習。
-          </p>
-        ) : (
-          <Link
-            to={`/quiz/${examType}?category=${category}`}
-            className="mt-6 inline-flex items-center justify-center rounded-xl bg-primary-600 px-6 py-3 text-base font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-600 min-h-[44px]"
-          >
-            開始練習
-          </Link>
-        )}
-      </section>
+      <div className="h-16 md:hidden" aria-hidden="true" />
     </div>
   )
 }

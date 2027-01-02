@@ -9,7 +9,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/*.png', 'og-image.jpg'],
+      includeAssets: ['favicon.svg', 'icons/*.png'],
       manifest: {
         name: '澳門統考練習',
         short_name: '統考練習',
@@ -43,35 +43,14 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,png,svg}'],
         navigateFallback: `${base}index.html`.replace(/\/+/g, '/'),
-        navigateFallbackDenylist: [
-          /^\/api\//,
-          /^\/about\.html$/,
-          /^\/sitemap\.xml$/,
-          /^\/robots\.txt$/,
-          /^\/llms/,
-        ],
+        navigateFallbackDenylist: [/^\/api\//, /^\/about/, /^\/430-vs-260/, /\.[a-z0-9]+$/],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/api/'),
-            handler: 'NetworkOnly',
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-stylesheets',
-              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-webfonts',
-              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
-            },
+            urlPattern: ({ url }) => url.pathname === '/api/questions/catalog',
+            handler: 'NetworkFirst',
+            options: { cacheName: 'catalog', networkTimeoutSeconds: 5, expiration: { maxEntries: 1 } },
           },
         ],
       },

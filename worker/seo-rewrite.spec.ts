@@ -66,6 +66,7 @@ describe('rewriteShell HTMLRewriter', () => {
     ['/result', 'private'],
     ['/wrong', 'private'],
     ['/review', 'private'],
+    ['/progress', 'private'],
     ['/challenge/430', 'private'],
     ['/does-not-exist', null],
   ] as const)('non-home %s: homepage FAQPage JSON-LD is not present', async (path, kind) => {
