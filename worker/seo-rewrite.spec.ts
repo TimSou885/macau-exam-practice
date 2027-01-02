@@ -49,6 +49,7 @@ describe('rewriteShell HTMLRewriter', () => {
     expect(html).not.toContain('FAQPage')
     expect(graphTypesInScript(html, 'site')).toEqual(new Set(['WebSite', 'WebApplication']))
     expect(html).toContain(`<link rel="canonical" href="https://macau430.com/practice/430"`)
+    expect(html).toContain('<h1>澳門 430 考試線上練習</h1>')
   })
 
   it('private /quiz/430: noindex, no canonical; FAQ script removed', async () => {
@@ -66,6 +67,7 @@ describe('rewriteShell HTMLRewriter', () => {
     ['/result', 'private'],
     ['/wrong', 'private'],
     ['/review', 'private'],
+    ['/progress', 'private'],
     ['/challenge/430', 'private'],
     ['/does-not-exist', null],
   ] as const)('non-home %s: homepage FAQPage JSON-LD is not present', async (path, kind) => {

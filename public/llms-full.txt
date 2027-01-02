@@ -7,8 +7,8 @@ macau430.com is a browser-based practice application for the Macau Special Admin
 
 Who it is for
 -------------
-- People preparing for 430 (學士學位程度) or 260 (技術員程度) unified assessments
-- Users who want category practice (法律、數學、圖表分析、推理邏輯、閱讀理解), challenge mode, wrong-question review, and spaced repetition
+- People preparing for 430 (學士學位程度) or 260 (高中畢業程度) unified assessments
+- Users who want category practice (法例、語文理解、邏輯推理、數理運算、圖表數據 for 430; 行政技能 replaces 圖表數據 for 260), challenge mode, wrong-question review, and spaced repetition
 
 Languages
 ---------
@@ -23,7 +23,7 @@ What it is NOT
 Official source
 ---------------
 Macau public service open exam information:
-http://concurso-uni.safp.gov.mo/
+https://concurso-uni.safp.gov.mo/
 
 Key URLs
 --------
@@ -33,8 +33,8 @@ https://macau430.com/exam
 https://macau430.com/practice/430
 https://macau430.com/practice/260
 https://macau430.com/challenge
-https://macau430.com/review
-https://macau430.com/wrong
+https://macau430.com/430-vs-260
+https://macau430.com/430-syllabus
 
 Technical
 ---------

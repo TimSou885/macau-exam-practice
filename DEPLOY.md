@@ -27,7 +27,7 @@ npm run db:migrate:remote
 npm run db:seed:remote
 ```
 
-若你修改了 `question-banks/` 內的題目，先重新產生 SQL：
+若你修改了 `question-banks/` 內的題目，先重新產生 SQL。`npm run deploy` 不會更新題庫，發現 D1 與題庫不一致時會停止：
 
 ```bash
 npm run seed:generate
@@ -80,7 +80,7 @@ Client 路由應回 **200** 且 body 含 SPA 的 `index.html`（`id="root"`）�
 ```bash
 BASE=https://macau430.com
 
-for path in / /exam /practice/430 /practice/260 /wrong /challenge; do
+for path in / /exam /practice/430 /practice/260 /wrong /challenge /progress; do
   code=$(curl -sS -o /tmp/body.html -w "%{http_code}" "$BASE$path")
   echo "$path -> HTTP $code"
   grep -q 'id="root"' /tmp/body.html || echo "  WARN: missing SPA shell"
@@ -88,6 +88,8 @@ done
 
 curl -sS -o /dev/null -w "favicon.ico -> HTTP %{http_code}\n" "$BASE/favicon.ico"
 curl -sS "$BASE/api/health"
+curl -sS "$BASE/api/questions/count?examType=430"
+curl -sS -o /dev/null -w "430-vs-260 -> HTTP %{http_code}\n" "$BASE/430-vs-260"
 curl -sS "$BASE/robots.txt" | tail -20
 curl -sS -o /dev/null -w "about.html -> HTTP %{http_code}\n" "$BASE/about.html"
 ```
@@ -114,14 +116,17 @@ npm run dev               # Vite（5173），/api 會 proxy 到 8787
 
 | 路徑 | 說明 |
 |------|------|
-| `GET /api/questions/count?examType=430&category=all` | 題數 |
-| `GET /api/questions?examType=430&category=law` | 練習用題目（不含正確答案） |
-| `GET /api/questions/by-ids?ids=a,b` | 依 id 載入（不含正確答案；`reveal=1` 已忽略） |
+| `GET /api/questions/catalog` | 各考試、各科目的題號清單（快取最多 1 小時） |
+| `POST /api/questions/by-ids` | `{ ids, examType? }` 依 id 載入，最多 500 題，不含答案 |
+| `GET /api/questions/count`、`GET /api/questions`、`GET /api/questions/by-ids` | 舊版前端仍在使用的相容端點 |
+| `POST /api/questions/report` | `{ questionId }` 累加該題的報錯次數 |
 | `POST /api/questions/verify` | `{ questionId, selectedKey }` → 正確與解析 |
 | `POST /api/intent/event` | 考前衝刺包意向測試的匿名合計：`{ event, value? }`。只接受 `impression` / `interested` / `dismiss` / `exam_pick` / `wanted_pick`，不收集姓名、電話或電郵 |
 | `GET /api/intent/stats` | 回傳上述合計數字（無個人資料） |
 
-意向合計表由 `migrations/0002_intent_counters.sql` 建立。部署含此功能的版本前，先執行 `npm run db:migrate:remote`。
+查看最多人報錯的題目：`npx wrangler d1 execute macau-exam-practice --remote --command "SELECT * FROM question_reports ORDER BY count DESC LIMIT 20"`。
+
+報錯表由 `migrations/0003_question_reports.sql` 建立，意向合計表由 `migrations/0002_intent_counters.sql` 建立。部署含此功能的版本前，先執行 `npm run db:migrate:remote`。
 
 ---
 

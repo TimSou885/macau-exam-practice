@@ -1,0 +1,21 @@
+:root { color-scheme: light; --fg:#1c1917; --muted:#57534e; --bg:#fafaf9; --card:#fff; --line:#e7e5e4; --brand:#216e5d; --soft:#eef7f4; }
+:root.dark { color-scheme: dark; --fg:#f5f5f4; --muted:#a8a29e; --bg:#0c0a09; --card:#1c1917; --line:#292524; --brand:#7fc5af; --soft:#193c35; }
+body { font-family: -apple-system, "PingFang HK", "PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; line-height: 1.75; color: var(--fg); background: var(--bg); max-width: 46rem; margin: 0 auto; overflow-wrap: anywhere; padding: 1.5rem 1.25rem 3rem; }
+h1 { font-size: 1.85rem; line-height: 1.3; color: var(--brand); }
+h2 { font-size: 1.25rem; margin-top: 2.25rem; }
+a { color: var(--brand); }
+.note { background: var(--soft); padding: 1rem 1.25rem; border-radius: .75rem; }
+.meta, .site-footer { color: var(--muted); font-size: .875rem; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--card); font-size: .95rem; }
+th, td { border: 1px solid var(--line); padding: .6rem .75rem; text-align: left; vertical-align: top; }
+thead th { background: var(--soft); }
+tbody th { white-space: nowrap; }
+dt { font-weight: 600; margin-top: 1rem; }
+dd { margin: .25rem 0 0; }
+.cta { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
+.cta a { background: #216e5d; color: #fff; text-decoration: none; padding: .65rem 1.25rem; border-radius: .75rem; font-weight: 600; }
+.site-footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); text-align: center; }
+.sample { background: var(--card); border: 1px solid var(--line); border-radius: .75rem; padding: .5rem 1.25rem; margin: 1.25rem 0; }
+.sample summary { cursor: pointer; color: var(--brand); font-weight: 600; padding: .5rem 0; }
+caption { text-align: left; font-weight: 600; padding-bottom: .4rem; }

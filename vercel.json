@@ -1,8 +1,8 @@
 {
   "rewrites": [
-    {
-      "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|about\\.html|favicon\\.svg|og-image\\.jpg|og-image\\.svg|vite\\.svg).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/430-syllabus", "destination": "/430-syllabus.html" },
+    { "source": "/430-vs-260", "destination": "/430-vs-260.html" },
+    { "source": "/((?!api/|.*\\.[a-z0-9]+$).*)", "destination": "/index.html" }
   ]
 }

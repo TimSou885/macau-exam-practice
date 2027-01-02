@@ -14,6 +14,8 @@ export interface PublicMeta {
   title: string
   description: string
   ogTitle: string
+  /** Heading shown to clients that do not run JavaScript. */
+  heading?: string
 }
 
 /** Every path declared in src/App.jsx (React Router v6 syntax). */
@@ -30,6 +32,7 @@ export const ROUTE_PATTERNS: readonly string[] = [
   '/challenge',
   '/challenge/result',
   '/challenge/:examType',
+  '/progress',
 ]
 
 const EXAM_TYPES = new Set(['430', '260'])
@@ -45,26 +48,30 @@ export const PUBLIC_ROUTES: Record<string, PublicMeta> = {
   '/exam': {
     title: `選擇考試：430 / 260 統考練習 | ${BRAND} — macau430.com`,
     description:
-      '選擇澳門公職 430 統考（學士學位程度）或 260 統考（技術員程度）綜合能力評估，按法律、數學、圖表分析、推理邏輯、閱讀理解分類練習。（非官方網站）',
+      '選擇澳門公職 430 統考（學士學位程度）或 260 統考（高中畢業程度）綜合能力評估，按法律、數學、圖表分析、推理邏輯、閱讀理解分類練習。（非官方網站）',
     ogTitle: `選擇考試：430 / 260 統考練習 | ${BRAND}`,
+    heading: '選擇 430 或 260 統考',
   },
   '/practice/430': {
-    title: `430 統考練習：學士學位程度綜合能力評估 | ${BRAND} — macau430.com`,
+    title: `澳門 430 考試題目練習｜學士學位程度綜合能力評估 — macau430.com`,
     description:
       '澳門公職 430 統考（學士學位程度綜合能力評估開考）免費線上練習，涵蓋法律、數學、圖表分析、推理邏輯、閱讀理解，並附答案解析。（非官方網站）',
     ogTitle: `430 統考練習：學士學位程度綜合能力評估 | ${BRAND}`,
+    heading: '澳門 430 考試線上練習',
   },
   '/practice/260': {
-    title: `260 統考練習：技術員程度綜合能力評估 | ${BRAND} — macau430.com`,
+    title: `澳門 260 考試題目練習｜高中畢業程度綜合能力評估 — macau430.com`,
     description:
-      '澳門公職 260 統考（技術員程度綜合能力評估開考）免費線上練習，涵蓋法律、數學、圖表分析、推理邏輯、閱讀理解，並附答案解析。（非官方網站）',
-    ogTitle: `260 統考練習：技術員程度綜合能力評估 | ${BRAND}`,
+      '澳門公職 260 統考（高中畢業學歷程度綜合能力評估開考）免費線上練習，涵蓋法例、語文理解、邏輯推理、數學運算及行政基本技能，並附答案解析。（非官方網站）',
+    ogTitle: `260 統考練習：高中畢業程度綜合能力評估 | ${BRAND}`,
+    heading: '澳門 260 考試線上練習',
   },
   '/challenge': {
     title: `挑戰模式：430 / 260 統考隨機測驗 | ${BRAND} — macau430.com`,
     description:
       '澳門 430、260 統考挑戰模式：全類別隨機出題，答錯五題即告失敗，檢驗備考程度；答錯的題目會自動加入錯題本。（非官方網站）',
     ogTitle: `挑戰模式：430 / 260 統考隨機測驗 | ${BRAND}`,
+    heading: '430 / 260 統考挑戰模式',
   },
 }
 
@@ -94,7 +101,7 @@ export function normalizePath(pathname: string): string {
 
 /** Classify a normalized path: indexable, private (noindex) or unknown (404). */
 export function classifyRoute(path: string): RouteKind | null {
-  if (PUBLIC_ROUTES[path]) return 'public'
+  if (Object.prototype.hasOwnProperty.call(PUBLIC_ROUTES, path)) return 'public'
   return ROUTE_PATTERNS.some((pattern) => matchPattern(pattern, path)) ? 'private' : null
 }
 
@@ -121,6 +128,23 @@ class SetText {
   }
 }
 
+class SetHtml {
+  constructor(private html: string) {}
+  element(el: Element) {
+    el.setInnerContent(this.html, { html: true })
+  }
+}
+
+// HTMLRewriter treats <noscript> content as raw text, so the block is replaced whole.
+function fallbackHtml(heading: string, description: string): string {
+  return (
+    `<div style="max-width: 40rem; margin: 1rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.6">` +
+    `<h1>${heading}</h1><p>${description}</p><p>請啟用 JavaScript 以開始作答。</p>` +
+    `<p><a href="/">首頁</a> · <a href="/practice/430">430 練習</a> · <a href="/practice/260">260 練習</a> · ` +
+    `<a href="/430-syllabus">430 考試範圍與題型</a> · <a href="/430-vs-260">430 與 260 統考比較</a> · <a href="/about">關於本站</a></p></div>`
+  )
+}
+
 /** FAQ JSON-LD in index.html matches homepage FAQ/noscript content only — not other routes. */
 function stripHomepageFaqJsonLd(rw: HTMLRewriter): HTMLRewriter {
   return rw.on('script[type="application/ld+json"][data-seo="homepage-faq"]', new Remove())
@@ -142,6 +166,9 @@ export function rewriteShell(response: Response, path: string, kind: RouteKind |
       .on('meta[property="og:description"]', new SetAttr('content', meta.description))
       .on('meta[name="twitter:title"]', new SetAttr('content', meta.ogTitle))
       .on('meta[name="twitter:description"]', new SetAttr('content', meta.description))
+    if (meta.heading) {
+      rw = rw.on('noscript', new SetHtml(fallbackHtml(meta.heading, meta.description)))
+    }
     if (path !== '/') rw = stripHomepageFaqJsonLd(rw)
   } else {
     // Personal/data pages and unknown paths: keep out of the index, no canonical.

@@ -12,8 +12,6 @@ interface QuestionRow {
   category: string
   question: string
   options: string
-  correct_key: string
-  explanation: string | null
   exam_types: string
 }
 
@@ -23,15 +21,17 @@ type PublicQuestion = {
   category: string
   question: string
   options: { key: string; text: string }[]
-  correctKey?: string
-  explanation?: string | null
 }
+
+const PUBLIC_COLUMNS = 'id, category, question, options, exam_types'
+const MAX_IDS = 500
+const CATALOG_CACHE = 'public, max-age=300, s-maxage=3600'
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' https://static.cloudflareinsights.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com data:",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   "img-src 'self' data:",
   "connect-src 'self' https://cloudflareinsights.com",
   "frame-ancestors 'none'",
@@ -61,10 +61,10 @@ function withSecurityHeaders(response: Response): Response {
   })
 }
 
-function jsonResponse(data: unknown, status = 200): Response {
+function jsonResponse(data: unknown, status = 200, cacheControl = 'no-store'): Response {
   const headers = new Headers({
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
+    'Cache-Control': cacheControl,
   })
   applySecurityHeaders(headers)
   return new Response(JSON.stringify(data), { status, headers })
@@ -97,29 +97,68 @@ function getAssetsFetcher(env: Env): Fetcher | null {
   return null
 }
 
-function parseOptions(raw: string): { key: string; text: string }[] {
-  return JSON.parse(raw) as { key: string; text: string }[]
-}
+const isExamType = (value: unknown): value is string => value === '430' || value === '260'
 
-function rowToPublic(row: QuestionRow, examType: string): PublicQuestion {
+function rowToPublic(row: QuestionRow, preferred: string | null): PublicQuestion {
+  const examTypes = JSON.parse(row.exam_types) as string[]
+  const examType =
+    preferred && examTypes.includes(preferred) ? preferred : (['430', '260'].find((t) => examTypes.includes(t)) ?? '430')
   return {
     id: row.id,
     examType,
     category: row.category,
     question: row.question,
-    options: parseOptions(row.options),
+    options: JSON.parse(row.options),
   }
 }
 
-function examTypeClause(examType: string): string {
-  return `EXISTS (SELECT 1 FROM json_each(exam_types) je WHERE je.value = ${sqlLiteral(examType)})`
+const EXAM_CLAUSE = 'EXISTS (SELECT 1 FROM json_each(exam_types) je WHERE je.value = ?)'
+
+async function readJson(request: Request): Promise<Record<string, unknown> | null> {
+  try {
+    const body: unknown = await request.json()
+    return typeof body === 'object' && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
 }
 
-function sqlLiteral(value: string): string {
-  return `'${value.replace(/'/g, "''")}'`
+async function questionsByIds(env: Env, ids: string[], preferred: string | null): Promise<Response> {
+  if (ids.length === 0) return jsonResponse({ questions: [] })
+  if (ids.length > MAX_IDS) return jsonResponse({ error: 'Too many ids' }, 400)
+  // One bound JSON array keeps the query under D1's 100-parameter limit.
+  const { results } = await env.DB.prepare(
+    `SELECT ${PUBLIC_COLUMNS} FROM questions WHERE id IN (SELECT value FROM json_each(?))`,
+  )
+    .bind(JSON.stringify(ids))
+    .all<QuestionRow>()
+  const byId = new Map(results.map((row) => [row.id, row]))
+  const questions = [...new Set(ids)].flatMap((id) => {
+    const row = byId.get(id)
+    return row ? [rowToPublic(row, preferred)] : []
+  })
+  return jsonResponse({ questions })
 }
 
-async function handleApi(request: Request, env: Env): Promise<Response> {
+async function catalog(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
+  const cache = caches.default
+  const key = new Request(new URL('/api/questions/catalog', request.url).toString())
+  const hit = await cache.match(key)
+  if (hit) return hit
+  const { results } = await env.DB.prepare('SELECT id, category, exam_types FROM questions ORDER BY id').all<QuestionRow>()
+  const exams: Record<string, Record<string, string[]>> = { '430': {}, '260': {} }
+  for (const row of results) {
+    for (const exam of JSON.parse(row.exam_types) as string[]) {
+      if (!exams[exam]) continue
+      ;(exams[exam][row.category] ??= []).push(row.id)
+    }
+  }
+  const response = jsonResponse({ exams }, 200, CATALOG_CACHE)
+  if (results.length) ctx?.waitUntil(cache.put(key, response.clone()))
+  return response
+}
+
+async function handleApi(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
   const url = new URL(request.url)
   const path = url.pathname
 
@@ -138,90 +177,86 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
     })
   }
 
-  if (path === '/api/questions/count' && request.method === 'GET') {
-    const examType = url.searchParams.get('examType')
-    const category = url.searchParams.get('category')
-    if (examType !== '430' && examType !== '260') {
-      return jsonResponse({ error: 'Invalid examType' }, 400)
-    }
-    let sql = `SELECT COUNT(*) AS count FROM questions WHERE ${examTypeClause(examType)}`
-    const binds: string[] = []
-    if (category && category !== 'all') {
-      sql += ' AND category = ?'
-      binds.push(category)
-    }
-    const result = await env.DB.prepare(sql).bind(...binds).first<{ count: number }>()
-    return jsonResponse({ count: result?.count ?? 0 })
+  if (path === '/api/questions/catalog' && request.method === 'GET') {
+    return catalog(request, env, ctx)
   }
 
-  if (path === '/api/questions' && request.method === 'GET') {
+  // count and the full list remain for clients still running an older cached bundle.
+  if ((path === '/api/questions/count' || path === '/api/questions') && request.method === 'GET') {
     const examType = url.searchParams.get('examType')
     const category = url.searchParams.get('category')
-    if (examType !== '430' && examType !== '260') {
+    if (!isExamType(examType)) {
       return jsonResponse({ error: 'Invalid examType' }, 400)
     }
-    let sql = `SELECT id, category, question, options, exam_types FROM questions WHERE ${examTypeClause(examType)}`
-    const binds: string[] = []
+    let where = `WHERE ${EXAM_CLAUSE}`
+    const binds: string[] = [examType]
     if (category && category !== 'all') {
-      sql += ' AND category = ?'
+      where += ' AND category = ?'
       binds.push(category)
     }
-    sql += ' ORDER BY id'
-    const { results } = await env.DB.prepare(sql).bind(...binds).all<QuestionRow>()
-    const questions = (results ?? []).map((row) => rowToPublic(row, examType))
-    return jsonResponse({ questions })
+    if (path === '/api/questions/count') {
+      const result = await env.DB.prepare(`SELECT COUNT(*) AS count FROM questions ${where}`)
+        .bind(...binds)
+        .first<{ count: number }>()
+      return jsonResponse({ count: result?.count ?? 0 })
+    }
+    const { results } = await env.DB.prepare(`SELECT ${PUBLIC_COLUMNS} FROM questions ${where} ORDER BY id`)
+      .bind(...binds)
+      .all<QuestionRow>()
+    return jsonResponse({ questions: results.map((row) => rowToPublic(row, examType)) })
   }
 
   if (path === '/api/questions/by-ids' && request.method === 'GET') {
-    const idsParam = url.searchParams.get('ids') ?? ''
-    const examType = url.searchParams.get('examType') ?? '430'
-    const ids = idsParam.split(',').map((id) => id.trim()).filter(Boolean)
-    if (ids.length === 0) {
-      return jsonResponse({ questions: [] })
+    const ids = (url.searchParams.get('ids') ?? '').split(',').map((id) => id.trim()).filter(Boolean)
+    return questionsByIds(env, ids, url.searchParams.get('examType'))
+  }
+
+  if (path === '/api/questions/by-ids' && request.method === 'POST') {
+    const body = await readJson(request)
+    const ids = body?.ids
+    if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string')) {
+      return jsonResponse({ error: 'ids must be an array of strings' }, 400)
     }
-    if (ids.length > 500) {
-      return jsonResponse({ error: 'Too many ids' }, 400)
-    }
-    const placeholders = ids.map(() => '?').join(', ')
-    const sql = `SELECT id, category, question, options, exam_types FROM questions WHERE id IN (${placeholders})`
-    const { results } = await env.DB.prepare(sql).bind(...ids).all<QuestionRow>()
-    const order = new Map(ids.map((id, i) => [id, i]))
-    const questions = (results ?? [])
-      .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
-      .map((row) => rowToPublic(row, examType))
-    return jsonResponse({ questions })
+    return questionsByIds(env, ids, isExamType(body?.examType) ? body.examType : null)
   }
 
   if (path === '/api/questions/verify' && request.method === 'POST') {
-    let body: { questionId?: string; selectedKey?: string }
-    try {
-      body = await request.json()
-    } catch {
-      return jsonResponse({ error: 'Invalid JSON' }, 400)
-    }
-    const questionId = body.questionId
-    const selectedKey = body.selectedKey
-    if (!questionId || !selectedKey) {
+    const body = await readJson(request)
+    if (!body) return jsonResponse({ error: 'Invalid JSON' }, 400)
+    const { questionId, selectedKey } = body
+    if (typeof questionId !== 'string' || typeof selectedKey !== 'string' || !questionId || !selectedKey) {
       return jsonResponse({ error: 'questionId and selectedKey required' }, 400)
     }
-    const row = await env.DB.prepare(
-      'SELECT correct_key, explanation FROM questions WHERE id = ?'
-    )
+    const row = await env.DB.prepare('SELECT correct_key, explanation FROM questions WHERE id = ?')
       .bind(questionId)
       .first<{ correct_key: string; explanation: string | null }>()
     if (!row) {
       return jsonResponse({ error: 'Question not found' }, 404)
     }
-    const correct = selectedKey === row.correct_key
     return jsonResponse({
-      correct,
+      correct: selectedKey === row.correct_key,
       correctKey: row.correct_key,
       explanation: row.explanation,
     })
   }
 
+  if (path === '/api/questions/report' && request.method === 'POST') {
+    const body = await readJson(request)
+    const questionId = body?.questionId
+    if (typeof questionId !== 'string' || !questionId) return jsonResponse({ error: 'questionId required' }, 400)
+    const { meta } = await env.DB.prepare(
+      `INSERT INTO question_reports (question_id, count) SELECT id, 1 FROM questions WHERE id = ?
+       ON CONFLICT(question_id) DO UPDATE SET count = count + 1`,
+    )
+      .bind(questionId)
+      .run()
+    return meta.changes ? jsonResponse({ ok: true }) : jsonResponse({ error: 'Question not found' }, 404)
+  }
+
   return jsonResponse({ error: 'Not found' }, 404)
 }
+
+const STATIC_PAGE = /^\/(about|430-vs-260|430-syllabus)(\.html|\/)?$/
 
 async function serveStatic(request: Request, env: Env): Promise<Response> {
   const assets = getAssetsFetcher(env)
@@ -246,8 +281,8 @@ async function serveStatic(request: Request, env: Env): Promise<Response> {
   // SPA routes (no file extension, not the static about page) get the index.html
   // shell with per-route canonical / title / robots and a real 404 for unknown paths.
   const lastSegment = url.pathname.split('/').pop() ?? ''
-  const isAboutPath = /^\/about(\.html|\/)?$/.test(url.pathname)
-  if (!lastSegment.includes('.') && !isAboutPath) {
+  const isStaticPage = STATIC_PAGE.test(url.pathname)
+  if (!lastSegment.includes('.') && !isStaticPage) {
     const path = normalizePath(url.pathname)
     const kind = classifyRoute(path)
     if (path !== url.pathname && kind !== null) {
@@ -259,7 +294,7 @@ async function serveStatic(request: Request, env: Env): Promise<Response> {
   const assetResponse = await assets.fetch(request)
   const contentType = assetResponse.headers.get('Content-Type') ?? ''
   // Missing files (or the asset layer's own SPA fallback for them) are real 404s.
-  if (assetResponse.status === 404 || (contentType.includes('text/html') && !isAboutPath)) {
+  if (assetResponse.status === 404 || (contentType.includes('text/html') && !isStaticPage)) {
     return serveShell(assets, request, normalizePath(url.pathname), null)
   }
 
@@ -296,14 +331,14 @@ function redirectResponse(location: string, status: 301 | 302 = 301): Response {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
     if (url.hostname === 'www.macau430.com') {
       return redirectResponse(`${SITE_ORIGIN}${url.pathname}${url.search}`, 301)
     }
     if (url.pathname.startsWith('/api/')) {
       try {
-        return await handleApi(request, env)
+        return await handleApi(request, env, ctx)
       } catch (err) {
         console.error(err)
         return jsonResponse({ error: 'Internal error' }, 500)

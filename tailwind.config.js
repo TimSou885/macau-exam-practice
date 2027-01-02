@@ -27,7 +27,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"PingFang HK"', '"PingFang TC"', '"Noto Sans CJK TC"', '"Noto Sans TC"', '"Microsoft JhengHei"', 'sans-serif'],
       },
     },
   },

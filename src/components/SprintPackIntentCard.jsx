@@ -159,7 +159,7 @@ export default function SprintPackIntentCard() {
             <button
               type="button"
               onClick={handleInterested}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-primary-600 px-4 py-3 text-center text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-600 sm:text-base"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-primary-600 px-4 py-3 text-center text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:bg-primary-400 dark:text-stone-950 dark:hover:bg-primary-300 sm:text-base"
             >
               有興趣了解（建議價 MOP 68，一次性）
             </button>
@@ -202,7 +202,7 @@ export default function SprintPackIntentCard() {
           <button
             type="button"
             onClick={handleFinish}
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-primary-600 px-4 py-3 text-base font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-600"
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-primary-600 px-4 py-3 text-base font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:bg-primary-400 dark:text-stone-950 dark:hover:bg-primary-300"
           >
             完成
           </button>

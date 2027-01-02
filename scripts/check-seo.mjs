@@ -1,5 +1,6 @@
 // Validates sitemap ↔ worker PUBLIC_ROUTES SEO intent (no live crawl required).
 import { readFileSync } from 'node:fs'
+import { FAQ } from '../src/data/faq.js'
 
 const seo = readFileSync(new URL('../worker/seo.ts', import.meta.url), 'utf8')
 const sitemap = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8')
@@ -14,6 +15,8 @@ const origin = 'https://macau430.com'
 const expectedSitemap = [
   `${origin}/`,
   `${origin}/about`,
+  `${origin}/430-vs-260`,
+  `${origin}/430-syllabus`,
   ...publicPaths.filter((p) => p !== '/').map((p) => `${origin}${p}`),
 ].sort()
 
@@ -32,6 +35,7 @@ const mustNoindexPathPrefixes = [
   '/result',
   '/wrong',
   '/review',
+  '/progress',
   '/challenge/result',
   '/challenge/430',
   '/challenge/260',
@@ -67,6 +71,14 @@ if (!robots.includes('Sitemap: https://macau430.com/sitemap.xml') || !robots.inc
 }
 if (!llms.includes('https://macau430.com/about') || !llms.includes('https://macau430.com/sitemap.xml')) {
   console.error('llms.txt regression')
+  process.exit(1)
+}
+
+const shell = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+const faqLd = JSON.parse(shell.match(/data-seo="homepage-faq">([\s\S]*?)<\/script>/)[1])['@graph'][0].mainEntity
+const ldFaq = faqLd.map((e) => ({ q: e.name, a: e.acceptedAnswer.text }))
+if (JSON.stringify(ldFaq) !== JSON.stringify(FAQ)) {
+  console.error('index.html FAQ JSON-LD differs from src/data/faq.js')
   process.exit(1)
 }
 

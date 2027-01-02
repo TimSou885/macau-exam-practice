@@ -1,5 +1,5 @@
 /**
- * Generates migrations/seed.sql from question-banks/*.js
+ * Generates scripts/seed.sql from question-banks/*.js
  * Run: node scripts/generate-seed-sql.mjs
  */
 import { writeFileSync } from 'node:fs'

@@ -1,21 +1,98 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --bottom-tab-height: 3.5rem;
+    --bottom-tab-height: min(3.75rem, 72px);
+    color-scheme: light;
+  }
+  :root.dark {
+    color-scheme: dark;
   }
   html {
-    /* 手機安全區域（瀏海／虛擬按鈕） */
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: calc(var(--bottom-tab-height) + 1.5rem);
+  }
+  @media (min-width: 768px) {
+    html { scroll-padding-bottom: 1.5rem; }
+  }
+  html:has([data-quiz-bar]) { scroll-padding-bottom: 7rem; }
+  @media (max-width: 767px) {
+    html:has([data-fixed-cta]) { scroll-padding-bottom: 10rem; }
   }
   body {
-    @apply bg-stone-50 text-stone-900 antialiased dark:bg-stone-900 dark:text-stone-100;
+    @apply bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100;
     min-height: 100vh;
-    min-height: 100dvh; /* 動態視口高度，手機地址欄縮放時更準 */
+    min-height: 100dvh;
   }
+  :focus-visible {
+    @apply outline outline-2 outline-transparent ring-2 ring-primary-500 ring-offset-2 ring-offset-stone-50 dark:ring-primary-400 dark:ring-offset-stone-950;
+  }
+  main:focus, [tabindex='-1']:focus { @apply outline-none ring-0; }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900 sm:p-6;
+  }
+  .card-link {
+    @apply block rounded-2xl border border-stone-200 bg-white p-4 shadow-sm transition hover:border-primary-500 hover:shadow dark:border-stone-800 dark:bg-stone-900 dark:hover:border-primary-400 sm:p-5;
+  }
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-[min(1.25rem,20px)] py-2.5 text-base font-medium transition disabled:pointer-events-none disabled:opacity-50 sm:text-sm;
+  }
+  .btn-primary {
+    @apply btn bg-primary-600 text-white shadow-sm hover:bg-primary-700 dark:bg-primary-400 dark:text-stone-950 dark:hover:bg-primary-300;
+  }
+  .btn-secondary {
+    @apply btn border border-stone-300 bg-white text-stone-800 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800;
+  }
+  .btn-ghost {
+    @apply btn px-3 text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-stone-800;
+  }
+  .btn-danger {
+    @apply btn bg-red-700 text-white hover:bg-red-800;
+  }
+  .chip {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 text-sm font-medium text-stone-700 transition hover:border-primary-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300;
+  }
+  .chip[aria-pressed='true'],
+  .chip[aria-current='true'] {
+    @apply border-primary-600 bg-primary-600 text-white dark:border-primary-400 dark:bg-primary-400 dark:text-stone-950;
+  }
+  .tag {
+    @apply inline-flex items-center rounded-md bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300;
+  }
+  .muted {
+    @apply text-stone-600 dark:text-stone-400;
+  }
+  .link {
+    @apply font-medium text-primary-700 underline-offset-4 hover:underline dark:text-primary-300;
+  }
+  p > .link { @apply underline; }
+  .h1 {
+    @apply text-2xl font-bold tracking-tight sm:text-3xl;
+  }
+  .h2 {
+    @apply text-lg font-semibold;
+  }
+  .input {
+    @apply min-h-[44px] rounded-xl border border-stone-500 bg-white px-3 text-base dark:border-stone-500 dark:bg-stone-900;
+  }
+}
+
+@media (max-height: 500px) {
+  [data-app-header] { position: static; }
+  [data-fixed-cta] { position: static; border: 0; padding: 0; background: transparent; }
+  [data-cta-spacer] { display: none; }
+}
+
+@media (forced-colors: active) {
+  [aria-pressed='true'], [aria-current] { outline: 3px solid Highlight; outline-offset: -3px; }
+  [data-switch] { border: 2px solid ButtonText; }
+  [data-switch]::after, [data-bar-fill] { forced-color-adjust: none; background: Highlight; }
 }
