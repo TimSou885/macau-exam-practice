@@ -1500,7 +1500,8 @@ topic(
       return num(
         `甲車從東站、乙車從西站同時出發相向而行，各自到達另一站後立即折返，速度保持不變。兩車第一次在距東站${a}公里處相遇，第二次在距西站${b}公里處相遇。兩站相距多少公里？`,
         dist,
-        [2 * a + b, 3 * a + b, a + b, 3 * a],
+        // 3a + b would also fit if an overtaking counted as a meeting.
+        [2 * a + b, 3 * a + 2 * b, a + b, 3 * a],
         `第一次相遇時兩車合走1個全程，甲車走了${a}公里；第二次相遇時合走3個全程，甲車共走 3 × ${a} = ${3 * a}公里，即1個全程加折返的${b}公里。全程 = ${3 * a} − ${b} = ${dist}公里。`,
         { unit: '公里', min: Math.max(a, b) + 5 },
       )
@@ -5447,7 +5448,7 @@ topic(
       return txt(
         `已知 x + ${a} ${op} ${b} − y，下列哪一項正確？`,
         `x + y ${op} ${f(b - a)}`,
-        [`x + y ${op} ${f(a + b)}`, `x − y ${op} ${f(b - a)}`, `x + y ${rev} ${f(b - a)}`, `x − y ${op} ${f(a + b)}`],
+        [`x + y ${op} ${f(gt ? a + b : b - a - 2 * a)}`, `x − y ${op} ${f(b - a)}`, `x + y ${rev} ${f(b - a)}`, `x − y ${op} ${f(a + b)}`],
         `把 y 移到左邊、${a}移到右邊：x + y ${op} ${b} − ${a}，即 x + y ${op} ${f(b - a)}。`,
       )
     },
