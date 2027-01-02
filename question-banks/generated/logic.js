@@ -804,7 +804,7 @@ function perms(n) {
 }
 
 /** Greedily pick clues until one solution remains, then drop redundant ones. */
-function uniqueClues(rng, space, pool, { max = 6, min = 3, first = null } = {}) {
+function uniqueClues(rng, space, pool, sol, { max = 6, min = 3, first = null } = {}) {
   let chosen = first ? [first] : []
   let left = first ? space.filter(first.test) : space
   for (const c of rng.shuffle(pool)) {
@@ -816,6 +816,7 @@ function uniqueClues(rng, space, pool, { max = 6, min = 3, first = null } = {}) 
     left = next
   }
   if (left.length !== 1) return null
+  if (left[0] !== sol) throw new Error('puzzle solution drifted from the intended one')
   for (const c of rng.shuffle(chosen)) {
     if (c.fixed) continue
     const rest = chosen.filter((o) => o !== c)
@@ -981,7 +982,7 @@ function ordering(rng, hard, v) {
   const anchor = rng.int(0, n - 1)
   const at = sol[anchor]
   const fixed = { key: `p${anchor}`, fixed: true, text: ctx.at(N[anchor], at), test: (s) => s[anchor] === at }
-  const chosen = uniqueClues(rng, space, pool, { max: hard ? 6 : 5, min: hard ? 4 : 3, first: hard && v % 3 === 0 ? null : fixed })
+  const chosen = uniqueClues(rng, space, pool, sol, { max: hard ? 6 : 5, min: hard ? 4 : 3, first: hard && v % 3 === 0 ? null : fixed })
   if (!chosen) return null
   const order = rng.shuffle(chosen)
   const byPos = range(n, (i) => sol.indexOf(i))
@@ -1028,7 +1029,7 @@ function seating(rng, hard, v) {
       }
     }
   }
-  const chosen = uniqueClues(rng, space, pool, { max: hard ? 6 : 5, min: hard ? 4 : 3 })
+  const chosen = uniqueClues(rng, space, pool, sol, { max: hard ? 6 : 5, min: hard ? 4 : 3 })
   if (!chosen) return null
   const order = rng.shuffle(chosen)
   const bySeat = range(n, (i) => sol.indexOf(i))
@@ -1084,7 +1085,7 @@ function rowSeating(rng, hard) {
       : { key: `p${a}`, text: `${N[a]}不坐在任何一端`, test: (s) => s[a] !== 0 && s[a] !== n - 1 })
     if (n === 5 && sol[a] === 2) pool.push({ key: `p${a}`, fixed: true, text: `${N[a]}坐在正中間`, test: (s) => s[a] === 2 })
   }
-  const chosen = uniqueClues(rng, space, pool, { max: hard ? 6 : 5, min: hard ? 4 : 3 })
+  const chosen = uniqueClues(rng, space, pool, sol, { max: hard ? 6 : 5, min: hard ? 4 : 3 })
   if (!chosen) return null
   const order = rng.shuffle(chosen)
   const bySeat = range(n, (i) => sol.indexOf(i))
@@ -1769,7 +1770,7 @@ function matching(rng, hard, v) {
   const space = perms(n)
   const sol = rng.pick(space)
   // age[i]: larger is older
-  const age = rng.pick(space)
+  const age = [...rng.pick(space)]
   const holder = (s, x) => s.indexOf(x)
   const pool = []
   for (let a = 0; a < n; a++) {
@@ -1777,7 +1778,7 @@ function matching(rng, hard, v) {
       if (sol[a] === x) continue
       pool.push({ key: `${a}:${x}`, cells: [`${a}:${x}`], single: true, text: ctx.not(N[a], X[x]), test: (s) => s[a] !== x })
       for (let b = 0; hard && b < n; b++) {
-        if (b === a) continue
+        if (b === a || sol[b] === x) continue
         const older = age[holder(sol, x)] > age[b]
         const test = (s) => (older ? age[holder(s, x)] > age[b] : age[holder(s, x)] < age[b])
         // Keep comparisons that leave exactly two candidates.
@@ -1796,7 +1797,7 @@ function matching(rng, hard, v) {
     const [i1, i2] = rng.shuffle([held, other])
     pool.push({ key: `e${a}`, cells: [`${a}:${other}`], text: `${ctx.is(N[a], X[i1])}，或者${ctx.is(N[a], X[i2]).slice(1)}`, test: (s) => s[a] === i1 || s[a] === i2 })
   }
-  const chosen = uniqueClues(rng, space, pool, { max: 5, min: hard ? 4 : 3 })
+  const chosen = uniqueClues(rng, space, pool, sol, { max: 5, min: hard ? 4 : 3 })
   if (!chosen) return null
   const cells = chosen.flatMap((c) => c.cells)
   if (uniq(cells).length < cells.length) return null
@@ -1846,7 +1847,7 @@ function selection(rng, hard, v) {
       if (has(sol, a) && test(sol)) pool.push({ key: `t${r}`, text: `如果選${N[a]}，那麼${N[b]}和${N[c]}不能同時入選`, test })
     }
   }
-  const chosen = uniqueClues(rng, space, pool, { max: hard ? 5 : 4, min: 3 })
+  const chosen = uniqueClues(rng, space, pool, sol, { max: hard ? 5 : 4, min: 3 })
   if (!chosen) return null
   const kinds = chosen.map((c) => c.text.replace(/[甲乙丙丁戊己庚]/g, ''))
   if (kinds.some((t) => kinds.filter((u) => u === t).length > 2)) return null

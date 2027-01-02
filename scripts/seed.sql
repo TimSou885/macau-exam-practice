@@ -639,7 +639,7 @@ INSERT INTO questions (id, category, question, options, correct_key, explanation
 (iii) 1234⁻²÷1234⁻³ = √1234', '[{"key":"A","text":"只有(i)"},{"key":"B","text":"只有(ii)"},{"key":"C","text":"(i)和(iii)"},{"key":"D","text":"(ii)和(iii)"}]', 'A', '同底數相乘，指數相加，2+3=5，故 (i) 正確、(ii) 錯誤。同底數相除，指數相減，−2−(−3)=1，結果是 1234 而非 √1234，故 (iii) 錯誤。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-logic-2', 'logic', '假設所有哺乳類動物都不下蛋，而沒有母雞不會下蛋。由此可推出：', '[{"key":"A","text":"所有母雞是哺乳類動物"},{"key":"B","text":"有些母雞是哺乳類動物"},{"key":"C","text":"所有母雞都不是哺乳類動物"},{"key":"D","text":"以上皆非"}]', 'C', '「沒有母雞不會下蛋」即所有母雞都下蛋。哺乳類動物都不下蛋，所以所有母雞都不是哺乳類動物。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-math-7', 'math', '某行業 2015 年的平均年薪為 80 萬元，估計 2016 年從業人數增加 2.5%，平均年薪增加 5%。估計 2016 年該行業的平均年薪是多少萬元？', '[{"key":"A","text":"82"},{"key":"B","text":"83"},{"key":"C","text":"84"},{"key":"D","text":"85"}]', 'C', '平均年薪只受平均年薪增幅影響，人數變動是多餘資料：80×1.05 = 84 萬元。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-math-8', 'math', '某市三個行業 2015 年的從業人數為：金融 15 萬、旅遊 12 萬、博彩 20 萬；估計 2016 年依次變動 +2%、+2.5%、−2.5%。問 2016 年三個行業的總人數有何變化？', '[{"key":"A","text":"增加"},{"key":"B","text":"減少"},{"key":"C","text":"不變"},{"key":"D","text":"無法判斷"}]', 'C', '變動量：金融 15×2% = +0.3 萬，旅遊 12×2.5% = +0.3 萬，博彩 20×2.5% = −0.5 萬。合計增加 0.1 萬，即由 47 萬增至 47.1 萬。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-math-8', 'math', '某市三個行業 2015 年的從業人數為：金融 15 萬、旅遊 12 萬、博彩 20 萬；估計 2016 年依次變動 +2%、+2.5%、−2.5%。問 2016 年三個行業的總人數有何變化？', '[{"key":"A","text":"增加"},{"key":"B","text":"減少"},{"key":"C","text":"不變"},{"key":"D","text":"無法判斷"}]', 'A', '變動量：金融 15×2% = +0.3 萬，旅遊 12×2.5% = +0.3 萬，博彩 20×2.5% = −0.5 萬。合計增加 0.1 萬，即由 47 萬增至 47.1 萬。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-math-9', 'math', '某貨車以 80 km/h 行駛 30 km，載貨 2.5 噸。在此車速及載重下，耗油量為每 100 公里 13.7 公升。問約需耗油多少？', '[{"key":"A","text":"4.1 公升"},{"key":"B","text":"13.7 公升"},{"key":"C","text":"13.4 公升"},{"key":"D","text":"41.1 公升"}]', 'A', '13.7×(30/100) = 4.11 公升，約 4.1 公升。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-math-11', 'math', '哪一個乘積最大？', '[{"key":"A","text":"733×267"},{"key":"B","text":"633×367"},{"key":"C","text":"533×467"},{"key":"D","text":"433×567"}]', 'C', '各組兩數之和都是 1000。和固定時，兩數越接近，乘積越大：533×467 = 500²−33²，是四者中最大的。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-math-12', 'math', '長方形的長增加 x%，寬減少 x%（0 < x < 100），面積有何變化？', '[{"key":"A","text":"減少"},{"key":"B","text":"增加"},{"key":"C","text":"維持不變"},{"key":"D","text":"無法判斷，視乎 x 的值"}]', 'A', '新面積 = (1+x/100)(1−x/100)×原面積 = (1−x²/10000)×原面積。x > 0，所以面積必定減少。', '["430"]');
@@ -662,7 +662,7 @@ INSERT INTO questions (id, category, question, options, correct_key, explanation
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-math-21', 'math', '圓柱體半徑增加一倍，高減一半，新圓柱體體積有何改變？', '[{"key":"A","text":"增加"},{"key":"B","text":"減少"},{"key":"C","text":"不變"},{"key":"D","text":"無法確定"}]', 'A', '原 V=πr²h；新 V=π(2r)²(h/2)=2πr²h，為原來 2 倍。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-math-22', 'math', '甲與乙分別在甲銀行、乙銀行存款一年。甲的存款比乙多 30%，甲所得利息比乙多 20%。問甲銀行與乙銀行的利率比是多少？', '[{"key":"A","text":"2:3"},{"key":"B","text":"5:6"},{"key":"C","text":"9:10"},{"key":"D","text":"12:13"}]', 'D', '利息 = 本金×利率。1.3×甲銀行利率 = 1.2×乙銀行利率，所以利率比 = 1.2 : 1.3 = 12:13。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-math-23', 'math', '甲一週工作 5 天，每天準時下班的概率為 0.5，否則便要超時工作，各天互不影響。問一週內至少有一天超時工作的概率是多少？', '[{"key":"A","text":"0.5"},{"key":"B","text":"5/2"},{"key":"C","text":"9/10"},{"key":"D","text":"31/32"}]', 'D', '1 - (0.5)⁵ = 1 - 1/32 = 31/32。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-logic-10', 'logic', '甲是乙的母親，乙是丙的哥哥，丁是丙的父親。問丁是甲的甚麼人？', '[{"key":"A","text":"父親"},{"key":"B","text":"丈夫"},{"key":"C","text":"妻子"},{"key":"D","text":"無法確定"}]', 'B', '乙與丙是兄弟，甲是他們的母親，丁是他們的父親，所以丁是甲的丈夫。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-logic-10', 'logic', '甲是乙的母親，乙和丙是同父同母的兄弟，丁是丙的父親。問丁是甲的甚麼人？', '[{"key":"A","text":"父親"},{"key":"B","text":"丈夫"},{"key":"C","text":"妻子"},{"key":"D","text":"兒子"}]', 'B', '乙與丙是兄弟，甲是他們的母親，丁是他們的父親，所以丁是甲的丈夫。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-logic-11', 'logic', '李先生的媳婦介紹某人：「她的父親是李先生的獨生子。」那個人是李先生媳婦的誰？', '[{"key":"A","text":"母親"},{"key":"B","text":"女兒"},{"key":"C","text":"姊妹"},{"key":"D","text":"無法確定"}]', 'B', '李先生的獨生子是「她」的父親 ⇒ 「她」是李先生獨生子的女兒，即李先生媳婦的女兒。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-reading-5', 'reading', '「遲暮」對「襁褓」，那麼「除夕」對？', '[{"key":"A","text":"新年"},{"key":"B","text":"冬至"},{"key":"C","text":"端午"},{"key":"D","text":"中秋"}]', 'A', '遲暮指晚年，襁褓指嬰兒時期，是由末到始的對應；除夕是一年的最後一天，新年是一年的開始。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-past-reading-6', 'reading', '與「氧：銅綠：銅」關係相同的是哪一組？', '[{"key":"A","text":"氣體：固體：固體"},{"key":"B","text":"空氣：鐵鏽：釘子"},{"key":"C","text":"二氧化碳：環保：地球"},{"key":"D","text":"水：淘金：金子"}]', 'B', '銅在氧的作用下生成銅綠；同樣，鐵釘在空氣的作用下生成鐵鏽。三者依次是作用物、生成物、原材料。', '["430"]');
@@ -3707,154 +3707,157 @@ INSERT INTO questions (id, category, question, options, correct_key, explanation
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-direction-10', 'logic', '警署在學校的正南方 200 米處；銀行在警署的正西方 300 米處；銀行在診所的正南方 600 米處。
 
 診所位於學校的哪一個方向？', '[{"key":"A","text":"西北方"},{"key":"B","text":"西南方"},{"key":"C","text":"東南方"},{"key":"D","text":"東北方"}]', 'A', '畫出位置圖，以學校為基準，診所在其偏西 300 米、偏北 400 米處，即西北方。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-1', 'logic', '甲、乙、丙、丁四人分別在財務處、人事處、總務處和公關處工作，每人部門不同。四人的年齡由大至小依次為乙、甲、丙、丁。已知：
-（1）在財務處工作的人是乙和丙其中一人
-（2）甲不在總務處工作，丁不在總務處工作
-（3）在公關處工作的人比丙年長
-（4）在總務處工作的人比丙年長
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-1', 'logic', '甲、乙、丙、丁四人分別在財務處、人事處、總務處和公關處工作，每人部門不同。四人的年齡由大至小依次為甲、丁、丙、乙。已知：
+（1）在公關處工作的人是甲和乙其中一人
+（2）在財務處工作的人比丙年長
+（3）乙不在人事處工作
+（4）在公關處工作的人比丙年長
 
-甲在哪個部門工作？', '[{"key":"A","text":"總務處"},{"key":"B","text":"財務處"},{"key":"C","text":"人事處"},{"key":"D","text":"公關處"}]', 'D', '先結合條件（1）（2），甲只餘下人事處或公關處這兩個可能；再由條件（3）推知甲在公關處工作、丁在人事處工作；最後按條件（4）排除其餘可能，唯一符合全部條件的配對是：甲—公關處，乙—總務處，丙—財務處，丁—人事處。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-2', 'logic', '甲、乙、丙、丁四人各自主修葡語、英語、法語和日語其中一種語言，每人不同。四人的年齡由大至小依次為丙、甲、乙、丁。已知：
-（1）主修葡語的人比甲年輕
-（2）甲不主修法語
-（3）丙不主修日語，丁不主修日語
-（4）主修日語的人比甲年輕
+丁在哪個部門工作？', '[{"key":"A","text":"公關處"},{"key":"B","text":"總務處"},{"key":"C","text":"人事處"},{"key":"D","text":"財務處"}]', 'D', '先由條件（1）（4）推知甲在公關處工作；再由條件（2）推知丁在財務處工作；最後按條件（3）排除其餘可能，唯一符合全部條件的配對是：甲—公關處，乙—總務處，丙—人事處，丁—財務處。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-2', 'logic', '甲、乙、丙、丁四人各自主修葡語、英語、法語和日語其中一種語言，每人不同。四人的年齡由大至小依次為丁、丙、乙、甲。已知：
+（1）主修英語的人是甲和丁其中一人
+（2）主修英語的人比乙年長
+（3）主修法語的人比乙年長
+（4）乙不主修葡語
 
-誰主修葡語？', '[{"key":"A","text":"丙"},{"key":"B","text":"丁"},{"key":"C","text":"甲"},{"key":"D","text":"乙"}]', 'C', '先結合條件（1）（4），甲只餘下英語或法語這兩個可能；再由條件（2）推知甲主修英語、丙主修法語；最後按條件（3）排除其餘可能，唯一符合全部條件的配對是：甲—葡語，乙—日語，丙—英語，丁—法語。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-3', 'logic', '甲、乙、丙、丁四人的職業分別是醫生、律師、教師和工程師，每人職業不同。四人的年齡由大至小依次為甲、丁、乙、丙。已知：
-（1）工程師比丁年輕
-（2）工程師是甲和乙其中一人
-（3）律師比丁年輕
-（4）丁不是醫生
+誰主修葡語？', '[{"key":"A","text":"丙"},{"key":"B","text":"丁"},{"key":"C","text":"甲"},{"key":"D","text":"乙"}]', 'C', '先由條件（1）（2）推知丁主修英語；再由條件（3）推知丙主修法語；最後按條件（4）排除其餘可能，唯一符合全部條件的配對是：甲—葡語，乙—日語，丙—法語，丁—英語。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-3', 'logic', '甲、乙、丙、丁四人的職業分別是醫生、律師、教師和工程師，每人職業不同。四人的年齡由大至小依次為甲、丙、乙、丁。已知：
+（1）丁不是醫生
+（2）甲不是律師，乙不是律師
+（3）工程師比丙年輕
+（4）醫生比丙年輕
 
-丙的職業是甚麼？', '[{"key":"A","text":"律師"},{"key":"B","text":"教師"},{"key":"C","text":"工程師"},{"key":"D","text":"醫生"}]', 'A', '先由條件（1）（2）推知乙是工程師；再由條件（3）推知丙是律師；最後按條件（4）排除其餘可能，唯一符合全部條件的配對是：甲—醫生，乙—工程師，丙—律師，丁—教師。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-4', 'logic', '甲、乙、丙、丁四人最喜愛的運動分別是游泳、跑步、網球和遠足，每人不同。四人的年齡由大至小依次為甲、丙、丁、乙。已知：
-（1）丙最喜愛的不是游泳，丁最喜愛的不是游泳
-（2）最喜愛遠足的人比丙年輕
-（3）最喜愛跑步的人是丙和丁其中一人
-（4）最喜愛跑步的人比丙年輕
+丁的職業是甚麼？', '[{"key":"A","text":"醫生"},{"key":"B","text":"教師"},{"key":"C","text":"律師"},{"key":"D","text":"工程師"}]', 'D', '先結合條件（2）（3），甲只餘下醫生或教師這兩個可能；再由條件（4）推知甲是教師、丙是律師；最後按條件（1）排除其餘可能，唯一符合全部條件的配對是：甲—教師，乙—醫生，丙—律師，丁—工程師。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-4', 'logic', '甲、乙、丙、丁四人最喜愛的運動分別是游泳、跑步、網球和遠足，每人不同。四人的年齡由大至小依次為丁、丙、乙、甲。已知：
+（1）最喜愛網球的人比乙年長
+（2）丙最喜愛的不是跑步
+（3）乙最喜愛的不是跑步
+（4）最喜愛遠足的人比丙年輕
+（5）乙最喜愛的不是遠足
 
-誰最喜愛游泳？', '[{"key":"A","text":"丁"},{"key":"B","text":"乙"},{"key":"C","text":"丙"},{"key":"D","text":"甲"}]', 'B', '先結合條件（1）（2），丙只餘下跑步或網球這兩個可能；再由條件（4）推知甲最喜愛游泳、丙最喜愛網球；最後按條件（3）排除其餘可能，唯一符合全部條件的配對是：甲—網球，乙—游泳，丙—遠足，丁—跑步。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-5', 'logic', '甲、乙、丙、丁四人分別在財務處、人事處、總務處和公關處工作，每人部門不同。四人的年齡由大至小依次為丙、乙、甲、丁。已知：
-（1）在總務處工作的人比甲年長
-（2）甲不在公關處工作
-（3）乙不在總務處工作
-（4）在財務處工作的人比甲年長
+誰最喜愛游泳？', '[{"key":"A","text":"乙"},{"key":"B","text":"丙"},{"key":"C","text":"甲"},{"key":"D","text":"丁"}]', 'A', '先結合條件（1）（3），乙只餘下游泳或遠足這兩個可能；再由條件（5）推知乙最喜愛游泳；最後按條件（2）（4）排除其餘可能，唯一符合全部條件的配對是：甲—遠足，乙—游泳，丙—網球，丁—跑步。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-5', 'logic', '甲、乙、丙、丁四人分別在財務處、人事處、總務處和公關處工作，每人部門不同。四人的年齡由大至小依次為丁、乙、甲、丙。已知：
+（1）在總務處工作的人比乙年輕
+（2）在公關處工作的人比乙年輕
+（3）在人事處工作的人是乙和丙其中一人
+（4）在總務處工作的人是甲和丁其中一人
 
-丙在哪個部門工作？', '[{"key":"A","text":"財務處"},{"key":"B","text":"公關處"},{"key":"C","text":"人事處"},{"key":"D","text":"總務處"}]', 'D', '先由條件（1）（3）推知丙在總務處工作；再由條件（4）推知乙在財務處工作；最後按條件（2）排除其餘可能，唯一符合全部條件的配對是：甲—人事處，乙—財務處，丙—總務處，丁—公關處。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-6', 'logic', '甲、乙、丙、丁四人各自主修葡語、英語、法語和日語其中一種語言，每人不同。四人的年齡由大至小依次為甲、乙、丁、丙。已知：
-（1）主修法語的人比乙年輕
-（2）甲不主修英語
-（3）丁不主修法語
+乙在哪個部門工作？', '[{"key":"A","text":"總務處"},{"key":"B","text":"公關處"},{"key":"C","text":"人事處"},{"key":"D","text":"財務處"}]', 'C', '先由條件（1）（4）推知甲在總務處工作；再由條件（2）推知丙在公關處工作；最後按條件（3）排除其餘可能，唯一符合全部條件的配對是：甲—總務處，乙—人事處，丙—公關處，丁—財務處。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-6', 'logic', '甲、乙、丙、丁四人各自主修葡語、英語、法語和日語其中一種語言，每人不同。四人的年齡由大至小依次為丁、乙、甲、丙。已知：
+（1）丁不主修葡語
+（2）主修法語的人比乙年輕
+（3）甲不主修日語，丁不主修日語
 （4）主修日語的人比乙年輕
 
-誰主修法語？', '[{"key":"A","text":"甲"},{"key":"B","text":"乙"},{"key":"C","text":"丙"},{"key":"D","text":"丁"}]', 'C', '先由條件（1）（3）推知丙主修法語；再由條件（4）推知丁主修日語；最後按條件（2）排除其餘可能，唯一符合全部條件的配對是：甲—葡語，乙—英語，丙—法語，丁—日語。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-7', 'logic', '甲、乙、丙、丁四人的職業分別是醫生、律師、教師和工程師，每人職業不同。四人的年齡由大至小依次為乙、甲、丙、丁。已知：
-（1）乙不是律師
-（2）丁不是醫生
-（3）工程師比丙年長
-（4）丁不是律師
-（5）醫生比甲年輕
+誰主修日語？', '[{"key":"A","text":"甲"},{"key":"B","text":"丙"},{"key":"C","text":"丁"},{"key":"D","text":"乙"}]', 'B', '先結合條件（2）（4），甲只餘下法語或日語這兩個可能；再由條件（1）推知乙主修葡語、丁主修英語；最後按條件（3）排除其餘可能，唯一符合全部條件的配對是：甲—法語，乙—葡語，丙—日語，丁—英語。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-7', 'logic', '甲、乙、丙、丁四人的職業分別是醫生、律師、教師和工程師，每人職業不同。四人的年齡由大至小依次為丁、丙、甲、乙。已知：
+（1）乙不是醫生，丁不是醫生
+（2）教師比丙年輕
+（3）丙不是律師
+（4）醫生比丙年輕
 
-丙的職業是甚麼？', '[{"key":"A","text":"律師"},{"key":"B","text":"醫生"},{"key":"C","text":"工程師"},{"key":"D","text":"教師"}]', 'A', '先結合條件（2）（3），丁只餘下律師或教師這兩個可能；再由條件（4）推知丁是教師；最後按條件（1）（5）排除其餘可能，唯一符合全部條件的配對是：甲—醫生，乙—工程師，丙—律師，丁—教師。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-8', 'logic', '甲、乙、丙、丁四人最喜愛的運動分別是游泳、跑步、網球和遠足，每人不同。四人的年齡由大至小依次為甲、乙、丙、丁。已知：
-（1）最喜愛遠足的人比乙年輕
-（2）乙最喜愛的不是游泳
-（3）丙最喜愛的不是跑步
-（4）最喜愛跑步的人比乙年輕
+丙的職業是甚麼？', '[{"key":"A","text":"教師"},{"key":"B","text":"律師"},{"key":"C","text":"工程師"},{"key":"D","text":"醫生"}]', 'C', '先由條件（1）（4）推知甲是醫生；再由條件（2）推知乙是教師；最後按條件（3）排除其餘可能，唯一符合全部條件的配對是：甲—醫生，乙—教師，丙—工程師，丁—律師。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-8', 'logic', '甲、乙、丙、丁四人最喜愛的運動分別是游泳、跑步、網球和遠足，每人不同。四人的年齡由大至小依次為甲、乙、丁、丙。已知：
+（1）最喜愛遠足的人是甲和丙其中一人
+（2）最喜愛游泳的人比乙年輕
+（3）最喜愛跑步的人是甲和丙其中一人
+（4）最喜愛遠足的人比丁年長
 
-誰最喜愛網球？', '[{"key":"A","text":"丁"},{"key":"B","text":"丙"},{"key":"C","text":"乙"},{"key":"D","text":"甲"}]', 'C', '先結合條件（1）（4），甲只餘下游泳或網球這兩個可能；再由條件（2）推知甲最喜愛游泳、乙最喜愛網球；最後按條件（3）排除其餘可能，唯一符合全部條件的配對是：甲—游泳，乙—網球，丙—遠足，丁—跑步。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-9', 'logic', '甲、乙、丙、丁四人分別在財務處、人事處、總務處和公關處工作，每人部門不同。四人的年齡由大至小依次為丁、乙、丙、甲。已知：
-（1）丙不在人事處工作
-（2）甲不在公關處工作，乙不在公關處工作
-（3）在財務處工作的人比乙年輕
-（4）在人事處工作的人比乙年輕
+誰最喜愛網球？', '[{"key":"A","text":"甲"},{"key":"B","text":"乙"},{"key":"C","text":"丁"},{"key":"D","text":"丙"}]', 'B', '先由條件（1）（4）推知甲最喜愛遠足；再由條件（3）推知丙最喜愛跑步；最後按條件（2）排除其餘可能，唯一符合全部條件的配對是：甲—遠足，乙—網球，丙—跑步，丁—游泳。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-9', 'logic', '甲、乙、丙、丁四人分別在財務處、人事處、總務處和公關處工作，每人部門不同。四人的年齡由大至小依次為乙、丁、甲、丙。已知：
+（1）在財務處工作的人比丁年輕
+（2）在總務處工作的人比丁年輕
+（3）丙不在總務處工作
+（4）在人事處工作的人是甲和乙其中一人
 
-丁在哪個部門工作？', '[{"key":"A","text":"財務處"},{"key":"B","text":"公關處"},{"key":"C","text":"人事處"},{"key":"D","text":"總務處"}]', 'B', '先結合條件（2）（3），乙只餘下人事處或總務處這兩個可能；再由條件（4）推知乙在總務處工作、丁在公關處工作；最後按條件（1）排除其餘可能，唯一符合全部條件的配對是：甲—人事處，乙—總務處，丙—財務處，丁—公關處。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-10', 'logic', '甲、乙、丙、丁四人各自主修葡語、英語、法語和日語其中一種語言，每人不同。四人的年齡由大至小依次為丙、甲、乙、丁。已知：
-（1）主修日語的人比乙年長
-（2）丁不主修法語
-（3）甲主修法語，或者主修英語
-（4）主修英語的人比乙年長
+丁在哪個部門工作？', '[{"key":"A","text":"公關處"},{"key":"B","text":"財務處"},{"key":"C","text":"總務處"},{"key":"D","text":"人事處"}]', 'A', '先結合條件（1）（2），甲只餘下財務處或總務處這兩個可能；再由條件（3）推知甲在總務處工作、丙在財務處工作；最後按條件（4）排除其餘可能，唯一符合全部條件的配對是：甲—總務處，乙—人事處，丙—財務處，丁—公關處。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-matching-10', 'logic', '甲、乙、丙、丁四人各自主修葡語、英語、法語和日語其中一種語言，每人不同。四人的年齡由大至小依次為乙、丁、甲、丙。已知：
+（1）乙不主修法語，丙不主修法語
+（2）主修葡語的人比甲年長
+（3）乙不主修葡語
+（4）主修日語的人比甲年長
 
-誰主修葡語？', '[{"key":"A","text":"甲"},{"key":"B","text":"丙"},{"key":"C","text":"乙"},{"key":"D","text":"丁"}]', 'D', '先由條件（1）（3）推知丙主修日語；再由條件（4）推知甲主修英語；最後按條件（2）排除其餘可能，唯一符合全部條件的配對是：甲—英語，乙—法語，丙—日語，丁—葡語。', '["430"]');
+誰主修日語？', '[{"key":"A","text":"丁"},{"key":"B","text":"甲"},{"key":"C","text":"丙"},{"key":"D","text":"乙"}]', 'D', '先結合條件（1）（2），丙只餘下英語或日語這兩個可能；再由條件（3）推知甲主修法語、丁主修葡語；最後按條件（4）排除其餘可能，唯一符合全部條件的配對是：甲—法語，乙—日語，丙—英語，丁—葡語。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-1', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
-（1）如果選戊，就必須選甲
-（2）丁和戊要麼都入選，要麼都不入選
-（3）只有選丁，才能選丙
-（4）乙和戊要麼都入選，要麼都不入選
+（1）只有選戊，才能選庚
+（2）只有選己，才能選庚
+（3）如果選甲，就必須選丙
+（4）乙和戊不能同時入選
+（5）丙和庚要麼都入選，要麼都不入選
 
-下列哪一個組合符合全部規定？', '[{"key":"A","text":"甲、乙、戊、己"},{"key":"B","text":"甲、丁、戊、庚"},{"key":"C","text":"甲、乙、丁、戊"},{"key":"D","text":"甲、丙、己、庚"}]', 'C', '用排除法逐一檢查：「甲、丙、己、庚」違反條件（3），「甲、丁、戊、庚」違反條件（4），「甲、乙、戊、己」違反條件（2）。只有「甲、乙、丁、戊」符合全部規定。', '["430"]');
+下列哪一個組合符合全部規定？', '[{"key":"A","text":"丙、戊、己、庚"},{"key":"B","text":"甲、乙、丁、己"},{"key":"C","text":"甲、丙、戊、己"},{"key":"D","text":"甲、丙、己、庚"}]', 'A', '用排除法逐一檢查：「甲、丙、戊、己」違反條件（5），「甲、丙、己、庚」違反條件（1），「甲、乙、丁、己」違反條件（3）。只有「丙、戊、己、庚」符合全部規定。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-2', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
-（1）如果選庚，就必須選戊
-（2）甲和庚至少有一人入選
-（3）甲和己要麼都入選，要麼都不入選
-（4）己和庚要麼都入選，要麼都不入選
-
-下列哪一人必定入選？', '[{"key":"A","text":"丁"},{"key":"B","text":"乙"},{"key":"C","text":"丙"},{"key":"D","text":"庚"}]', 'D', '用假設法：若甲不入選，按條件（2）（3）（4）便湊不出恰好四人的組合，所以甲必定入選。在此基礎上，唯一符合全部規定的組合是甲、戊、己、庚，因此庚必定入選。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-3', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
-（1）只有選甲，才能選丁
-（2）甲和戊要麼都入選，要麼都不入選
-（3）只有選丁，才能選己
+（1）丙和己不能同時入選
+（2）丁和己要麼都入選，要麼都不入選
+（3）乙和丁要麼都入選，要麼都不入選
 （4）如果選戊，就必須選己
+（5）丙和庚至少有一人入選
 
-下列哪一個組合符合全部規定？', '[{"key":"A","text":"甲、丙、戊、庚"},{"key":"B","text":"甲、丁、戊、己"},{"key":"C","text":"甲、乙、丁、己"},{"key":"D","text":"乙、丙、丁、己"}]', 'B', '用排除法逐一檢查：「甲、乙、丁、己」違反條件（2），「乙、丙、丁、己」違反條件（1），「甲、丙、戊、庚」違反條件（4）。只有「甲、丁、戊、己」符合全部規定。', '["430"]');
+下列哪一人必定入選？', '[{"key":"A","text":"甲"},{"key":"B","text":"丁"},{"key":"C","text":"戊"},{"key":"D","text":"丙"}]', 'B', '用假設法：若乙不入選，按條件（2）（3）（4）便湊不出恰好四人的組合，所以乙必定入選。在此基礎上，唯一符合全部規定的組合是乙、丁、己、庚，因此丁必定入選。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-3', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
+（1）丙和庚至少有一人入選
+（2）只有選甲，才能選己
+（3）只有選乙，才能選丙
+（4）丁和己要麼都入選，要麼都不入選
+（5）乙和戊恰好有一人入選
+
+下列哪一個組合符合全部規定？', '[{"key":"A","text":"甲、乙、戊、庚"},{"key":"B","text":"乙、丙、丁、庚"},{"key":"C","text":"甲、乙、丙、庚"},{"key":"D","text":"乙、丙、丁、己"}]', 'C', '用排除法逐一檢查：「甲、乙、戊、庚」違反條件（5），「乙、丙、丁、己」違反條件（2），「乙、丙、丁、庚」違反條件（4）。只有「甲、乙、丙、庚」符合全部規定。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-4', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
-（1）如果選甲，就必須選丁
-（2）己和庚要麼都入選，要麼都不入選
-（3）甲和丙至少有一人入選
-（4）丙和己不能同時入選
-（5）戊和庚要麼都入選，要麼都不入選
-
-下列哪一人必定入選？', '[{"key":"A","text":"乙"},{"key":"B","text":"戊"},{"key":"C","text":"庚"},{"key":"D","text":"己"}]', 'A', '用假設法：若甲不入選，按條件（2）（3）（4）（5）便湊不出恰好四人的組合，所以甲必定入選。在此基礎上，唯一符合全部規定的組合是甲、乙、丙、丁，因此乙必定入選。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-5', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
-（1）如果選甲，就必須選庚
-（2）丙和己不能同時入選
-（3）只有選甲，才能選丁
-（4）如果選庚，就必須選丙
-（5）丁和己恰好有一人入選
-
-下列哪一個組合符合全部規定？', '[{"key":"A","text":"乙、戊、己、庚"},{"key":"B","text":"甲、丙、丁、庚"},{"key":"C","text":"甲、乙、丙、丁"},{"key":"D","text":"丙、丁、戊、庚"}]', 'B', '用排除法逐一檢查：「甲、乙、丙、丁」違反條件（1），「乙、戊、己、庚」違反條件（4），「丙、丁、戊、庚」違反條件（3）。只有「甲、丙、丁、庚」符合全部規定。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-6', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
-（1）丁和己至少有一人入選
-（2）甲和乙要麼都入選，要麼都不入選
-（3）只有選甲，才能選丁
-（4）丙和丁要麼都入選，要麼都不入選
-（5）甲和己恰好有一人入選
-
-下列哪一人必定入選？', '[{"key":"A","text":"己"},{"key":"B","text":"戊"},{"key":"C","text":"丙"},{"key":"D","text":"庚"}]', 'C', '用假設法：若甲不入選，按條件（2）（3）（4）便湊不出恰好四人的組合，所以甲必定入選。在此基礎上，唯一符合全部規定的組合是甲、乙、丙、丁，因此丙必定入選。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-7', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
-（1）如果選戊，就必須選丁
-（2）己和庚恰好有一人入選
-（3）戊和庚至少有一人入選
-（4）只有選乙，才能選庚
-（5）戊和己恰好有一人入選
-
-下列哪一個組合符合全部規定？', '[{"key":"A","text":"乙、丁、戊、庚"},{"key":"B","text":"乙、丙、戊、庚"},{"key":"C","text":"乙、丁、戊、己"},{"key":"D","text":"甲、乙、丁、戊"}]', 'A', '用排除法逐一檢查：「乙、丁、戊、己」違反條件（5），「甲、乙、丁、戊」違反條件（2），「乙、丙、戊、庚」違反條件（1）。只有「乙、丁、戊、庚」符合全部規定。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-8', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
-（1）甲和庚要麼都入選，要麼都不入選
-（2）甲和丁恰好有一人入選
-（3）丙和丁恰好有一人入選
-（4）只有選甲，才能選戊
-（5）乙和丁至少有一人入選
-
-下列哪一人必定入選？', '[{"key":"A","text":"丁"},{"key":"B","text":"己"},{"key":"C","text":"戊"},{"key":"D","text":"丙"}]', 'D', '用假設法：若甲不入選，按條件（1）（3）（4）便湊不出恰好四人的組合，所以甲必定入選。在此基礎上，唯一符合全部規定的組合是甲、乙、丙、庚，因此丙必定入選。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-9', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
-（1）只有選丁，才能選戊
-（2）乙和戊要麼都入選，要麼都不入選
-（3）甲和庚恰好有一人入選
-（4）只有選乙，才能選丙
-（5）如果選乙，就必須選甲
-
-下列哪一個組合符合全部規定？', '[{"key":"A","text":"甲、丙、丁、己"},{"key":"B","text":"甲、乙、丁、戊"},{"key":"C","text":"乙、丁、戊、庚"},{"key":"D","text":"甲、乙、丁、己"}]', 'B', '用排除法逐一檢查：「甲、乙、丁、己」違反條件（2），「乙、丁、戊、庚」違反條件（5），「甲、丙、丁、己」違反條件（4）。只有「甲、乙、丁、戊」符合全部規定。', '["430"]');
-INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-10', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
-（1）如果選戊，就必須選乙
+（1）如果選己，就必須選丁
 （2）只有選丙，才能選丁
 （3）戊和己要麼都入選，要麼都不入選
-（4）乙和丙恰好有一人入選
-（5）只有選丁，才能選乙
+（4）如果選戊，就必須選乙
+（5）乙和丙不能同時入選
 
-下列哪一人必定入選？', '[{"key":"A","text":"戊"},{"key":"B","text":"己"},{"key":"C","text":"丁"},{"key":"D","text":"乙"}]', 'C', '用假設法：若丙不入選，按條件（1）（2）（5）便湊不出恰好四人的組合，所以丙必定入選。在此基礎上，唯一符合全部規定的組合是甲、丙、丁、庚，因此丁必定入選。', '["430"]');
+下列哪一人必定入選？', '[{"key":"A","text":"己"},{"key":"B","text":"乙"},{"key":"C","text":"戊"},{"key":"D","text":"丁"}]', 'D', '用假設法：若丙不入選，按條件（1）（2）（3）便湊不出恰好四人的組合，所以丙必定入選。在此基礎上，唯一符合全部規定的組合是甲、丙、丁、庚，因此丁必定入選。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-5', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
+（1）只有選戊，才能選己
+（2）如果選丙，就必須選庚
+（3）丙和己恰好有一人入選
+（4）丁和己至少有一人入選
+（5）丙和戊要麼都入選，要麼都不入選
+
+下列哪一個組合符合全部規定？', '[{"key":"A","text":"丙、戊、己、庚"},{"key":"B","text":"丙、丁、戊、庚"},{"key":"C","text":"乙、丙、丁、戊"},{"key":"D","text":"甲、丙、戊、庚"}]', 'B', '用排除法逐一檢查：「甲、丙、戊、庚」違反條件（4），「丙、戊、己、庚」違反條件（3），「乙、丙、丁、戊」違反條件（2）。只有「丙、丁、戊、庚」符合全部規定。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-6', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
+（1）甲和己恰好有一人入選
+（2）甲和戊不能同時入選
+（3）只有選丙，才能選甲
+（4）只有選戊，才能選丙
+（5）戊和己不能同時入選
+
+下列哪一人必定入選？', '[{"key":"A","text":"甲"},{"key":"B","text":"丙"},{"key":"C","text":"戊"},{"key":"D","text":"己"}]', 'D', '用假設法：若戊入選，按條件（1）（2）（5）便湊不出恰好四人的組合，所以戊必定不入選。在此基礎上，唯一符合全部規定的組合是乙、丁、己、庚，因此己必定入選。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-7', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
+（1）如果選丙，就必須選己
+（2）乙和庚要麼都入選，要麼都不入選
+（3）乙和丁恰好有一人入選
+（4）只有選乙，才能選己
+（5）丙和戊要麼都入選，要麼都不入選
+
+下列哪一個組合符合全部規定？', '[{"key":"A","text":"甲、乙、己、庚"},{"key":"B","text":"乙、戊、己、庚"},{"key":"C","text":"乙、丙、戊、庚"},{"key":"D","text":"乙、丙、戊、己"}]', 'A', '用排除法逐一檢查：「乙、戊、己、庚」違反條件（5），「乙、丙、戊、庚」違反條件（1），「乙、丙、戊、己」違反條件（2）。只有「甲、乙、己、庚」符合全部規定。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-8', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
+（1）丁和己要麼都入選，要麼都不入選
+（2）只有選己，才能選丙
+（3）甲和丙要麼都入選，要麼都不入選
+（4）乙和戊恰好有一人入選
+（5）甲和戊恰好有一人入選
+
+下列哪一人必定入選？', '[{"key":"A","text":"丙"},{"key":"B","text":"乙"},{"key":"C","text":"庚"},{"key":"D","text":"甲"}]', 'C', '用假設法：若丁不入選，按條件（1）（2）（3）便湊不出恰好四人的組合，所以丁必定入選。在此基礎上，唯一符合全部規定的組合是丁、戊、己、庚，因此庚必定入選。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-9', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
+（1）乙和丁要麼都入選，要麼都不入選
+（2）只有選戊，才能選丁
+（3）如果選乙，就必須選庚
+（4）己和庚恰好有一人入選
+（5）甲和戊恰好有一人入選
+
+下列哪一個組合符合全部規定？', '[{"key":"A","text":"甲、丙、戊、己"},{"key":"B","text":"乙、丁、戊、庚"},{"key":"C","text":"乙、丁、戊、己"},{"key":"D","text":"乙、丙、戊、庚"}]', 'B', '用排除法逐一檢查：「乙、丁、戊、己」違反條件（3），「乙、丙、戊、庚」違反條件（1），「甲、丙、戊、己」違反條件（5）。只有「乙、丁、戊、庚」符合全部規定。', '["430"]');
+INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-selection-10', 'logic', '某部門要從甲、乙、丙、丁、戊、己、庚七名職員中選出恰好四人組成工作小組，須遵守以下規定：
+（1）丁和戊要麼都入選，要麼都不入選
+（2）如果選丙，就必須選戊
+（3）甲和庚至少有一人入選
+（4）戊和庚不能同時入選
+（5）如果選甲，就必須選丙
+
+下列哪一人必定入選？', '[{"key":"A","text":"庚"},{"key":"B","text":"己"},{"key":"C","text":"戊"},{"key":"D","text":"乙"}]', 'C', '用假設法：若丁不入選，按條件（1）（2）（5）便湊不出恰好四人的組合，所以丁必定入選。在此基礎上，唯一符合全部規定的組合是甲、丙、丁、戊，因此戊必定入選。', '["430"]');
 INSERT INTO questions (id, category, question, options, correct_key, explanation, exam_types) VALUES ('430-logic-sequence-1', 'logic', 'I. 館方起初以為市民不再閱讀，於是委託大學進行調查。
 II. 服務推出一年後，該館的總借閱量升至歷來最高水平。
 III. 調查結果卻顯示，市民每天的閱讀時間不減反增，只是大多轉到電子屏幕上。
