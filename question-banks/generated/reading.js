@@ -1,16 +1,23 @@
 // Hand-written reading comprehension items (語文理解). All figures and settings are fictional.
 import { fixedBank } from '../lib/build.js'
+import * as more430 from './reading-more-430.js'
+import * as more260 from './reading-more-260.js'
 
 const TOPICS = ['mainidea', 'detail', 'inference', 'factopinion', 'attitude', 'reference', 'title', 'rules', 'vocabulary', 'idiom', 'cloze', 'grammar']
 
 // Passage groups: [passage, ...items]. Items: [topic, question, answer, wrong, explanation].
-function build(examType, groups, standalone) {
+function build(examType, ...batches) {
   const topics = Object.fromEntries(TOPICS.map((t) => [t, []]))
+  // Later batches append, so earlier ids stay stable.
+  for (const [groups, standalone] of batches) collect(topics, groups, standalone)
+  return fixedBank({ examType, category: 'reading', topics })
+}
+
+function collect(topics, groups, standalone) {
   for (const [passage, ...items] of groups) {
     for (const [topic, question, ...rest] of items) topics[topic].push([`${passage}\n\n${question}`, ...rest])
   }
   for (const [topic, ...rest] of standalone) topics[topic].push(rest)
-  return fixedBank({ examType, category: 'reading', topics })
 }
 
 const passages430 = [
@@ -777,5 +784,5 @@ const language260 = [
     '「透過……，令……」使句子失去主語。可刪去「透過」，或刪去「令」。'],
 ]
 
-export const questions430 = build('430', passages430, language430)
-export const questions260 = build('260', passages260, language260)
+export const questions430 = build('430', [passages430, language430], [more430.passages, more430.language])
+export const questions260 = build('260', [passages260, language260], [more260.passages, more260.language])

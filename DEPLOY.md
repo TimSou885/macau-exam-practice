@@ -88,7 +88,7 @@ done
 
 curl -sS -o /dev/null -w "favicon.ico -> HTTP %{http_code}\n" "$BASE/favicon.ico"
 curl -sS "$BASE/api/health"
-curl -sS "$BASE/api/questions/count?examType=430"   # 應為 1562
+curl -sS "$BASE/api/questions/count?examType=430"
 curl -sS -o /dev/null -w "430-vs-260 -> HTTP %{http_code}\n" "$BASE/430-vs-260"
 curl -sS "$BASE/robots.txt" | tail -20
 curl -sS -o /dev/null -w "about.html -> HTTP %{http_code}\n" "$BASE/about.html"

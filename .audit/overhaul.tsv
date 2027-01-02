@@ -15,3 +15,7 @@ ts	phase	decision	why	evidence	result
 2027-01-02T17:39:25Z	review	accepted that old wrong-book entries for removed generated items are dropped	those items had no one-to-one replacement	src/hooks/useLoad.js	known cost
 2027-01-02T17:39:26Z	verify	ran the full suite against local wrangler and D1	production is behind a Cloudflare challenge and was not deployed	scripts/e2e.mjs	37 unit/worker tests and 8 e2e flows pass; a 20-question round fetches about 9 KB plus a 74 KB cached catalog, down from 820 KB
 2027-01-02T17:42:33Z	bank	accepted a smaller reading bank	hand-written passages over padded copies; old 511 held 217 unique, many off-syllabus	question-banks/generated/reading.js	430 reading 88, 260 reading 81
+2027-01-02T17:43:27Z	overnight	started an overnight loop that ends at 09:00 Macau time	owner asked to keep evolving until 9am	PR 13	running
+2027-01-02T17:57:10Z	round1	checked all 446 official law items against current law; updated 47, retired 2	amendments in 2021, 2023, 2024 and 2025 made some keys wrong	.audit/law-audit.md, question-banks/law-updates/	bank gate passes
+2027-01-02T17:57:10Z	round1	did not bulk import SAFP's 2026 question PDF	it is marked all rights reserved; importing it is the owner's call	https://concurso-uni.safp.gov.mo/safp/法例選擇題.pdf	open for owner
+2027-01-02T17:57:10Z	round1	added 76 reading items per exam	reading was the thinnest subject	question-banks/generated/reading-more-430.js	fresh reviewer solved all 152, no defects; bank now 2603

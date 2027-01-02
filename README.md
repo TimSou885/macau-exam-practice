@@ -55,9 +55,10 @@ npm run test:e2e  # 需先運行 dev:worker；首次執行 npx playwright instal
 | 檔案 | 內容 |
 |------|------|
 | `questions-430-law-official.js` | 公職局[法例選擇題](https://concurso-uni.safp.gov.mo/sites/concurso/files/%E6%B3%95%E4%BE%8B%E9%81%B8%E6%93%87%E9%A1%8C%28%E4%B8%AD%29_%E5%AD%B8%E5%A3%AB%26%E9%AB%98%E7%AD%89%E5%B0%88%E7%A7%91_201909_202011_0.pdf)（2019–2020 年版） |
+| `law-updates/` | 按 2027 年 1 月現行法例對官方題的修訂與下架，核對紀錄見 `.audit/law-audit.md` |
 | `questions-*-extra.js` | 依法例原文自編的補充題；`security` 只用於 430 |
 | `questions-430-past.js`、`questions-260-past.js` | 經核對的歷屆回憶題 |
-| `generated/math.js`、`logic.js`、`chart.js`、`reading.js` | 自編題。260 的 `chart` 類別是行政技能 |
+| `generated/*.js` | 自編題。260 的 `chart` 類別是行政技能 |
 
 自編題使用 `question-banks/lib/build.js`，由它平均分配答案位置，所以題幹和解析不可提及選項字母。題號格式為 `<考試>-<科目>-<題型>-<序號>`，抽題時會按題型分散。
 

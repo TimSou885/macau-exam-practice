@@ -1,3 +1,4 @@
+import { applyLawUpdates } from './law-updates/index.js'
 import { questions430LawOfficial } from './questions-430-law-official.js'
 import { questions430Past } from './questions-430-past.js'
 import { questions260Past } from './questions-260-past.js'
@@ -20,7 +21,7 @@ const generated = [math, chart, logic, reading]
 
 const groups = [
   [['260', '430'], [
-    ...questions430LawOfficial,
+    ...applyLawUpdates(questions430LawOfficial),
     ...questionsBasicLawExtra430,
     ...questionsConstitutionExtra430,
     ...questionsGovExtra430,
